@@ -1,0 +1,1 @@
+Coloque aqui as imagens de discovery (webp/avif recomendados, nomes descritivos: ex. discovery-tema-2026.webp). Registre a origem em docs/ASSETS.md.

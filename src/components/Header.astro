@@ -1,0 +1,90 @@
+---
+import Wordmark from './Wordmark.astro';
+import { nav, social } from '../config/site';
+---
+<header class="hdr" data-header>
+  <div class="hdr__progress" data-progress aria-hidden="true"></div>
+  <div class="hdr__inner wrap">
+    <a href="#topo" class="hdr__brand" aria-label="THE BYTE LAB — voltar ao início">
+      <Wordmark lab />
+    </a>
+
+    <nav class="hdr__nav" aria-label="Seções">
+      <ul>
+        {nav.map((n, i) => (
+          <li><a href={`#${n.id}`} data-nav={n.id}>{n.label}</a></li>
+        ))}
+      </ul>
+    </nav>
+
+    <a class="hdr__ig" href={social.instagram.href} target="_blank" rel="noopener noreferrer">
+      {social.instagram.handle}<span class="sr-only"> no Instagram (abre em nova aba)</span><span aria-hidden="true">↗</span>
+    </a>
+
+    <button class="hdr__toggle" type="button" aria-expanded="false" aria-controls="menu-mobile" data-menu-toggle>
+      <span class="sr-only">Abrir menu</span>
+      <span class="hdr__bars" aria-hidden="true"><i></i><i></i></span>
+    </button>
+  </div>
+
+  <div class="menu" id="menu-mobile" data-menu hidden>
+    <nav aria-label="Menu principal" class="wrap">
+      <ul>
+        {nav.map((n, i) => (
+          <li style={`--i:${i}`}>
+            <a href={`#${n.id}`} data-nav={n.id} data-menu-link>
+              {n.label}
+            </a>
+          </li>
+        ))}
+      </ul>
+      <a class="btn btn--primary menu__cta" href={social.instagram.href} target="_blank" rel="noopener noreferrer">
+        Seguir {social.instagram.handle} <span class="sr-only">no Instagram (abre em nova aba)</span><span class="btn__arrow" aria-hidden="true">↗</span>
+      </a>
+    </nav>
+  </div>
+</header>
+
+<style>
+  .hdr { position: fixed; inset: 0 0 auto; z-index: 50; height: var(--header-h); transition: background .4s, border-color .4s; border-bottom: 1px solid transparent; }
+  .hdr.is-scrolled, .hdr.is-open { background: rgb(11 9 20 / .88); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-color: var(--line); }
+  .hdr__progress { position: absolute; left: 0; bottom: -1px; height: 2px; width: 100%; background: linear-gradient(90deg, var(--byte), var(--pink)); transform-origin: 0 50%; transform: scaleX(var(--p, 0)); }
+  .hdr__inner { height: 100%; display: flex; align-items: center; gap: 1.5rem; }
+  .hdr__brand { display: inline-flex; height: 26px; text-decoration: none; position: relative; z-index: 2; }
+  .hdr__brand :global(.wordmark) { height: 100%; font-size: 40px; }
+  .hdr__nav { margin-left: auto; display: none; }
+  .hdr__nav ul { display: flex; gap: .25rem; }
+  .hdr__nav a { position: relative; display: inline-flex; align-items: baseline; gap: .35rem; padding: .6rem .7rem; font-size: .86rem; text-decoration: none; color: var(--ice-70); transition: color .25s; }
+  .hdr__nav a::after { content: ''; position: absolute; left: .7rem; right: .7rem; bottom: .3rem; height: 1px; background: var(--acid); transform: scaleX(0); transform-origin: left; transition: transform .35s var(--ease); }
+  .hdr__nav a:hover, .hdr__nav a.is-active { color: var(--ice); }
+  .hdr__nav a.is-active::after, .hdr__nav a:hover::after { transform: scaleX(1); }
+  .hdr__idx { font-family: var(--f-mono); font-size: .7rem; color: var(--ice-50); }
+  .hdr__nav a.is-active .hdr__idx { color: var(--acid); }
+  .hdr__ig { display: none; font-family: var(--f-mono); font-size: .75rem; letter-spacing: .04em; text-decoration: none; padding: .5rem .8rem; border: 1px solid var(--line-strong); transition: border-color .25s, color .25s; }
+  .hdr__ig:hover { border-color: var(--pink); color: var(--pink); }
+
+  .hdr__toggle { margin-left: auto; width: 48px; height: 48px; display: grid; place-items: center; background: none; border: 1px solid var(--line-strong); cursor: pointer; position: relative; z-index: 2; }
+  .hdr__bars { width: 20px; height: 10px; position: relative; }
+  .hdr__bars i { position: absolute; left: 0; width: 100%; height: 2px; background: var(--ice); transition: transform .35s var(--ease), top .35s var(--ease); }
+  .hdr__bars i:first-child { top: 0; }
+  .hdr__bars i:last-child { top: 8px; }
+  .is-open .hdr__bars i:first-child { top: 4px; transform: rotate(45deg); }
+  .is-open .hdr__bars i:last-child { top: 4px; transform: rotate(-45deg); }
+
+  .menu { position: fixed; inset: 0; z-index: 1; background: var(--void); padding-top: calc(var(--header-h) + 1.5rem); overflow-y: auto; }
+  .menu:not([hidden]) { animation: menuIn .4s var(--ease); }
+  .menu ul { border-top: 1px solid var(--line); }
+  .menu li { border-bottom: 1px solid var(--line); animation: itemIn .5s var(--ease) both; animation-delay: calc(var(--i) * 40ms + 60ms); }
+  .menu a[data-menu-link] { display: flex; align-items: baseline; gap: 1rem; padding: 1rem 0; font-family: var(--f-display); font-weight: 700; font-size: clamp(1.9rem, 9vw, 2.8rem); letter-spacing: -.03em; text-decoration: none; }
+  .menu a[data-menu-link] .mono { color: var(--ice-50); font-size: .7rem; }
+  .menu a.is-active { color: var(--acid); }
+  .menu__cta { margin-top: 2rem; width: 100%; }
+  @keyframes menuIn { from { opacity: 0; } }
+  @keyframes itemIn { from { opacity: 0; transform: translateY(12px); } }
+
+  @media (min-width: 1024px) {
+    .hdr__nav { display: block; }
+    .hdr__toggle, .menu { display: none; }
+  }
+  @media (min-width: 1280px) { .hdr__ig { display: inline-flex; gap: .4rem; } }
+</style>

@@ -1,0 +1,133 @@
+---
+import Visual from '../visuals/Visual.astro';
+import { projects, showUpcomingProjectSlot } from '../../config/site';
+const isDev = import.meta.env.DEV;
+---
+<section class="prj sec" id="projetos" aria-labelledby="prj-title">
+  <div class="wrap">
+    <header class="sec-head" data-reveal>
+      <span class="sec-head__num">02 / Projetos</span>
+      <h2 id="prj-title" class="sec-head__title" lang="en">Lab Projects</h2>
+      <p class="sec-head__lede">Experimentos que saem do feed e viram ferramenta: projetos interativos desenvolvidos pelo THE BYTE LAB.</p>
+    </header>
+
+    {projects.map((p, i) => (
+      <article class="proj" data-reveal>
+        <div class:list={['proj__media', { 'has-media': !!p.media }]}>
+          {p.media?.type === 'video' ? (
+            <>
+              <video
+                src={p.media.src}
+                poster={p.media.poster}
+                muted
+                playsinline
+                loop
+                preload="none"
+                disablepictureinpicture
+                data-autoplay-video
+                aria-label={p.media.alt}
+                width="1600"
+                height="1100"
+              ></video>
+              <button class="proj__vtoggle" type="button" data-video-toggle aria-pressed="true" hidden>
+                <span class="proj__vicon" aria-hidden="true"></span>
+                <span class="proj__vlabel" data-video-label>Reproduzir animação</span>
+              </button>
+            </>
+          ) : p.media?.type === 'image' ? (
+            <img src={p.media.src} alt={p.media.alt} loading="lazy" decoding="async" />
+          ) : (
+            <>
+              <Visual kind="molecule" accent="byte" seed={`proj-${p.id}`} ratio="wide" label={`Ilustração de estrutura molecular para o projeto ${p.name}`} />
+              {isDev && <span class="placeholder-note">Imagem ou vídeo de apresentação a adicionar</span>}
+            </>
+          )}
+          <span class="proj__index mono" aria-hidden="true">P—0{i + 1}</span>
+          {p.media?.caption && <span class="proj__caption mono">{p.media.caption}</span>}
+        </div>
+
+        <div class="proj__info">
+          <p class="kicker">Projeto em destaque</p>
+          <h3 class="proj__name">{p.name}<span class="proj__cursor" aria-hidden="true">_</span></h3>
+          <p class="proj__desc">{p.description}</p>
+
+          {(p.status || p.technologies.length > 0) && (
+            <dl class="proj__spec">
+              {p.status && (
+                <div>
+                  <dt class="mono">Status</dt>
+                  <dd><span class="proj__status"><span class="proj__pulse" aria-hidden="true"></span>{p.status}</span></dd>
+                </div>
+              )}
+              {p.technologies.length > 0 && (
+                <div>
+                  <dt class="mono">Tecnologias</dt>
+                  <dd><ul class="proj__tech">{p.technologies.map((t) => <li class="tag tag--line">{t}</li>)}</ul></dd>
+                </div>
+              )}
+            </dl>
+          )}
+
+          {p.href ? (
+            <a class="btn btn--primary proj__cta" href={p.href} target="_blank" rel="noopener noreferrer">
+              Acessar {p.name} <span class="sr-only">(abre em nova aba)</span><span class="btn__arrow" aria-hidden="true">↗</span>
+            </a>
+          ) : (
+            <p class="proj__soon mono">Acesso público em breve. O link será publicado aqui.</p>
+          )}
+        </div>
+      </article>
+    ))}
+
+    {showUpcomingProjectSlot && (
+      <div class="proj-next" data-reveal>
+        <span class="mono">P—0{projects.length + 1}</span>
+        <p>Próximo experimento em construção.</p>
+        <span class="mono proj-next__hint">Espaço reservado</span>
+      </div>
+    )}
+  </div>
+</section>
+
+<style>
+  .prj { position: relative; isolation: isolate; background: radial-gradient(ellipse 70% 60% at 25% 55%, rgb(122 40 255 / .22), transparent 70%), linear-gradient(180deg, var(--void), var(--void-2)); border-block: 1px solid var(--line); }
+  .proj { display: grid; gap: 1.25rem; grid-template-columns: minmax(0, 1fr); align-items: center; }
+  .proj__media { position: relative; aspect-ratio: 16 / 11; border: 1px solid var(--byte); box-shadow: 0 0 0 1px rgb(122 40 255 / .35), 0 30px 60px -30px rgb(122 40 255 / .7); overflow: hidden; background: var(--void-2); }
+  .proj__media::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(0deg, rgb(245 240 250 / .03) 0 1px, transparent 1px 4px); }
+  .proj__media.has-media::after { display: none; }
+  .proj__media img, .proj__media video { width: 100%; height: 100%; object-fit: cover; display: block; background: #0B0914; }
+  .proj__caption { position: absolute; left: .8rem; top: .8rem; font-size: .7rem; color: var(--ice-70); text-transform: none; letter-spacing: .03em; }
+  .proj__vtoggle { position: absolute; right: .7rem; bottom: .7rem; display: inline-flex; align-items: center; gap: .5rem; min-height: 44px; padding: .5rem .75rem; font-family: var(--f-mono); font-size: .7rem; letter-spacing: .04em; color: var(--ice); background: rgb(11 9 20 / .82); border: 1px solid var(--line-strong); cursor: pointer; transition: border-color .25s, color .25s; }
+  @media (max-width: 599px) {
+    .proj__vtoggle { width: 44px; justify-content: center; padding: 0; right: .5rem; bottom: .5rem; }
+    .proj__vlabel { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  }
+  .proj__vtoggle:hover { border-color: var(--acid); color: var(--acid); }
+  .proj__vicon { width: 10px; height: 10px; border-left: 3px solid currentColor; border-right: 3px solid currentColor; }
+  .proj__vtoggle[aria-pressed='true'] .proj__vicon { border: 0; border-left: 10px solid currentColor; border-top: 5px solid transparent; border-bottom: 5px solid transparent; width: 0; height: 0; }
+  .proj__index { position: absolute; top: .8rem; right: .8rem; font-size: .7rem; color: var(--acid); }
+  .proj__info { display: grid; gap: .9rem; justify-items: start; }
+  .proj__name { font-size: clamp(2.2rem, 11vw, 4.5rem); max-width: 100%; overflow-wrap: anywhere; letter-spacing: -.06em; line-height: .85; }
+  .proj__cursor { color: var(--pink); animation: blink 1.1s steps(1) 6 forwards; }
+  .proj__desc { font-size: clamp(1.05rem, 1rem + .4vw, 1.3rem); color: var(--ice-70); max-width: 40ch; }
+  .proj__spec { width: 100%; margin: 0; border-top: 1px solid var(--line); }
+  .proj__spec > div { display: grid; grid-template-columns: 8.5rem 1fr; gap: 1rem; padding: .9rem 0; border-bottom: 1px solid var(--line); align-items: baseline; }
+  .proj__spec dt { color: var(--ice-50); font-size: .7rem; }
+  .proj__spec dd { margin: 0; }
+  .proj__status { display: inline-flex; align-items: center; gap: .6rem; font-family: var(--f-mono); font-size: .85rem; color: var(--acid); }
+  .proj__pulse { width: .55rem; height: .55rem; border-radius: 50%; background: var(--acid); box-shadow: 0 0 0 0 rgb(213 255 0 / .6); animation: pulse 2.4s var(--ease) 3; }
+  @keyframes pulse { 70% { box-shadow: 0 0 0 .5rem rgb(213 255 0 / 0); } 100% { box-shadow: 0 0 0 0 rgb(213 255 0 / 0); } }
+  .proj__soon { margin-top: .25rem; color: var(--ice-70); font-size: .75rem; padding-left: .9rem; border-left: 2px solid var(--pink); text-transform: none; letter-spacing: .02em; }
+  .proj__tech { display: flex; flex-wrap: wrap; gap: .4rem; }
+  .proj__cta { margin-top: .5rem; }
+  @keyframes blink { 50% { opacity: 0; } }
+
+  .proj-next { margin-top: 3rem; display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 2rem; padding: 1.5rem; border: 1px dashed var(--line-strong); color: var(--ice-50); }
+  .proj-next p { font-family: var(--f-display); font-size: clamp(1.25rem, 1rem + 1vw, 1.75rem); color: var(--ice-70); letter-spacing: -.02em; }
+  .proj-next__hint { margin-left: auto; font-size: .7rem; }
+
+  @media (min-width: 960px) {
+    .proj { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: clamp(2.5rem, 5vw, 5rem); }
+    .proj__name { font-size: clamp(2.8rem, 4.6vw, 5rem); }
+  }
+</style>

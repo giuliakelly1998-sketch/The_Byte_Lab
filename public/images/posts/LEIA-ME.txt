@@ -1,0 +1,1 @@
+Coloque aqui as imagens de posts (webp/avif recomendados, nomes descritivos: ex. posts-tema-2026.webp). Registre a origem em docs/ASSETS.md.

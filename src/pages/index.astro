@@ -1,0 +1,26 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import Now from '../components/sections/Now.astro';
+import Editorias from '../components/sections/Editorias.astro';
+import Discovery from '../components/sections/Discovery.astro';
+import Publicacoes from '../components/sections/Publicacoes.astro';
+import Sobre from '../components/sections/Sobre.astro';
+import Conecte from '../components/sections/Conecte.astro';
+---
+<Layout>
+  <Header />
+  <main id="conteudo" tabindex="-1">
+    <Now />
+    <Editorias />
+    <Discovery />
+    <Publicacoes />
+    <Sobre />
+    <Conecte />
+  </main>
+  <Footer />
+  <script>
+    import '../scripts/main';
+  </script>
+</Layout>

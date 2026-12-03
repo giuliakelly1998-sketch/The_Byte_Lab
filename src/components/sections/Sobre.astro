@@ -1,0 +1,56 @@
+---
+import { site, editorias } from '../../config/site';
+const [p1, p2, p3] = site.about;
+---
+<section class="about" id="sobre" aria-labelledby="about-title">
+  <div class="about__noise" aria-hidden="true"></div>
+  <div class="wrap about__grid">
+    <aside class="about__side" data-reveal>
+      <p class="mono about__label">05 / Manifesto</p>
+      <div class="element" aria-hidden="true">
+        <span class="element__n">01</span>
+        <span class="element__sym">By</span>
+        <span class="element__name">The Byte Lab</span>
+        <span class="element__mass">∞ curiosidade</span>
+      </div>
+      <ul class="about__legend" aria-label="Editorias">
+        {editorias.map((e) => <li data-accent={e.accent}><span class="dot"></span>Byte {e.name}</li>)}
+      </ul>
+    </aside>
+
+    <div class="about__text">
+      <h2 id="about-title" class="sr-only">Sobre o THE BYTE LAB</h2>
+      <p class="about__lead" data-reveal>{p1}</p>
+      <p class="about__body" data-reveal>{p2}</p>
+      <p class="about__close" data-reveal>{p3.replace(/\.$/, '')}<span class="about__bar" aria-hidden="true"></span></p>
+    </div>
+  </div>
+</section>
+
+<style>
+  .about { position: relative; background: var(--byte); color: var(--ice); padding-block: clamp(3rem, 7vw, 5.5rem); overflow: hidden; isolation: isolate; }
+  .about__noise { position: absolute; inset: 0; z-index: -1; background: radial-gradient(circle at 85% 10%, var(--nebula), transparent 45%), radial-gradient(circle at 0% 100%, #4a10b8, transparent 50%); }
+  .about__grid { display: grid; gap: 1.5rem; }
+  .about__label { color: var(--ice); margin-bottom: 1rem; }
+  
+  .element { display: grid; grid-template-columns: 1fr auto; width: 168px; aspect-ratio: 1; padding: .85rem; border: 2px solid var(--ice); font-family: var(--f-mono); background: rgb(11 9 20 / .12); }
+  .element__n { font-size: .8rem; }
+  .element__mass { grid-column: 1 / -1; font-size: .7rem; opacity: .8; align-self: end; }
+  .element__sym { grid-column: 1 / -1; font-family: var(--f-display); font-weight: 700; font-size: 4.2rem; line-height: 1; letter-spacing: -.04em; }
+  .element__name { grid-column: 1 / -1; font-size: .7rem; text-transform: uppercase; letter-spacing: .08em; }
+  .about__legend { margin-top: 1.5rem; display: grid; gap: .45rem; font-family: var(--f-mono); font-size: .7rem; text-transform: uppercase; letter-spacing: .08em; }
+  .about__legend li { display: flex; align-items: center; gap: .6rem; }
+  .about__legend .dot { box-shadow: 0 0 0 1.5px var(--void); }
+
+  .about__text { display: grid; gap: clamp(1rem, 2.5vw, 1.75rem); }
+  .about__lead { font-family: var(--f-display); font-weight: 600; font-size: clamp(1.35rem, 1rem + 1.8vw, 2.6rem); line-height: 1.06; letter-spacing: -.035em; text-wrap: balance; }
+  .about__body { font-size: clamp(1rem, .95rem + .3vw, 1.2rem); max-width: 40ch; line-height: 1.5; color: rgb(245 240 250 / .92); margin-left: auto; padding-left: 1.25rem; border-left: 2px solid var(--acid); }
+  .about__close { font-family: var(--f-display); font-weight: 700; font-size: clamp(2rem, 1rem + 4.5vw, 4.8rem); line-height: .9; letter-spacing: -.055em; text-transform: uppercase; color: var(--void); text-wrap: balance; }
+  .about__bar { display: inline-block; width: .55em; height: .14em; background: var(--pink); margin-left: .08em; vertical-align: baseline; }
+
+  @media (max-width: 959px) { .element, .about__legend { display: none !important; } .about__label { margin: 0; } }
+  @media (min-width: 960px) {
+    .about__grid { grid-template-columns: 220px minmax(0, 1fr); gap: clamp(3rem, 6vw, 6rem); }
+    .about__side { position: sticky; top: calc(var(--header-h) + 2rem); align-self: start; }
+  }
+</style>

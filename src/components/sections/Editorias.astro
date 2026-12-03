@@ -1,0 +1,82 @@
+---
+import HighlightIcon from '../HighlightIcon.astro';
+import { editorias, posts, isPublic, social } from '../../config/site';
+const hasPosts = (id: string) => posts.filter(isPublic).some((p) => p.editoria === id);
+const dest = (e: (typeof editorias)[number]) =>
+  e.href ? { href: e.href, ext: true, label: 'Acessar' }
+  : hasPosts(e.id) ? { href: '#publicacoes', ext: false, label: 'Ver publicações' }
+  : { href: social.instagram.href, ext: true, label: 'Ver no Instagram' };
+const icon = { breaking: 'bolt', science: 'flask', code: 'code', data: 'bars', culture: 'gamepad' } as const;
+const tagline = {
+  breaking: 'O que acabou de acontecer na ciência e na tecnologia.',
+  science: 'Química, física e os experimentos que explicam o mundo.',
+  code: 'Programação na prática, de Python à inteligência artificial.',
+  data: 'Números, gráficos e o que os dados realmente dizem.',
+  culture: 'Memes, referências e a vida de quem vive de exatas.',
+} as const;
+---
+<section class="eds sec" id="editorias" aria-labelledby="eds-title">
+  <div class="wrap">
+    <header class="sec-head" data-reveal>
+      <span class="sec-head__num">02 / Editorias</span>
+      <h2 id="eds-title" class="sec-head__title">Cinco universos.</h2>
+      <p class="sec-head__lede">Uma publicação, cinco frequências. Escolha por onde entrar.</p>
+    </header>
+
+    <ol class="eds__grid">
+      {editorias.map((e, i) => {
+        const d = dest(e);
+        return (
+          <li class="ed" id={`ed-${e.id}`} data-accent={e.accent} data-reveal style={`--d:${i * 0.06}s`}>
+            <a class="ed__link" href={d.href} target={d.ext ? '_blank' : undefined} rel={d.ext ? 'noopener noreferrer' : undefined} data-set-filter={!d.ext ? e.id : undefined}>
+              <span class="ed__ring" aria-hidden="true"><HighlightIcon name={icon[e.id]} /></span>
+              <span class="ed__body">
+                <span class="ed__name"><span class="ed__byte">Byte</span><span class="ed__word">{e.name}</span></span>
+                <span class="ed__desc">{tagline[e.id]}</span>
+                <span class="ed__go mono">{d.label}<span class="ed__arrow" aria-hidden="true">{d.ext ? '↗' : '→'}</span>{d.ext && <span class="sr-only"> (abre em nova aba)</span>}</span>
+              </span>
+            </a>
+          </li>
+        );
+      })}
+    </ol>
+  </div>
+</section>
+
+<style>
+  .eds__grid { list-style: none; margin: 0; padding: 0; display: grid; gap: .75rem; grid-template-columns: minmax(0, 1fr); }
+  .ed { height: 100%; }
+  .ed__link {
+    display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 1rem; align-items: center;
+    height: 100%; padding: 1rem; text-decoration: none; color: inherit;
+    border: 1px solid var(--line); background: var(--void-2);
+    transition: border-color .3s, transform .3s var(--ease);
+  }
+  .ed__ring { display: grid; place-items: center; width: 64px; aspect-ratio: 1; border-radius: 50%; border: 3px solid var(--accent); color: var(--accent); transition: transform .4s var(--ease), box-shadow .4s var(--ease); }
+  .ed__ring :global(.hl-icon) { width: 56%; height: 56%; }
+  .ed__body { display: flex; flex-direction: column; gap: .35rem; min-width: 0; }
+  .ed__name { font-family: var(--f-display); font-weight: 700; text-transform: uppercase; letter-spacing: -.02em; line-height: 1; font-size: 1.25rem; display: flex; gap: .3em; flex-wrap: wrap; }
+  .ed__word { color: var(--accent-text); }
+  .ed__desc { font-size: .88rem; line-height: 1.4; color: var(--ice-70); }
+  .ed__go { margin-top: .25rem; display: inline-flex; align-items: center; gap: .4rem; font-size: .7rem; color: var(--accent-text); }
+  .ed__arrow { transition: transform .3s var(--ease); }
+  .ed__link:hover, .ed__link:focus-visible { border-color: var(--accent); transform: translateY(-3px); }
+  .ed__link:hover .ed__ring { box-shadow: 0 0 22px -4px var(--accent); }
+  .ed__link:hover .ed__arrow { transform: translate(3px, -3px); }
+
+  @media (min-width: 640px) and (max-width: 1099px) {
+    .eds__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .ed:last-child { grid-column: 1 / -1; }
+  }
+  @media (min-width: 1100px) {
+    .eds__grid { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .9rem; }
+    .ed__link { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 1.1rem; padding: 1.75rem 1rem 1.4rem; }
+    .ed__ring { width: 96px; }
+    .ed__body { align-items: center; flex: 1; }
+    .ed__name { flex-direction: column; align-items: center; gap: .1em; font-size: clamp(1.15rem, 1.5vw, 1.45rem); }
+    .ed__byte { font-size: .6em; letter-spacing: .1em; color: var(--ice-70); }
+    .ed__desc { max-width: 22ch; }
+    .ed__go { margin-top: auto; padding-top: .9rem; }
+  }
+  @media (prefers-reduced-motion: reduce) { .ed__link:hover { transform: none; } }
+</style>

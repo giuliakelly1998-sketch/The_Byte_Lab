@@ -1,0 +1,13 @@
+---
+/** Wordmark oficial THE BYTE (vetorizado do logotipo fornecido). */
+import { WORDMARK_VIEWBOX, WORDMARK_TEXT_PATH, WORDMARK_BAR_PATH } from './wordmark-paths';
+interface Props { class?: string; label?: string; lab?: boolean }
+const { class: cls = '', label = 'THE BYTE LAB', lab = false } = Astro.props;
+---
+<span class:list={['wordmark', cls]} role="img" aria-label={label}>
+  <svg viewBox={WORDMARK_VIEWBOX} aria-hidden="true" focusable="false">
+    <path fill="currentColor" fill-rule="evenodd" d={WORDMARK_TEXT_PATH} />
+    <path class="wordmark__bar" fill="var(--pink)" d={WORDMARK_BAR_PATH} />
+  </svg>
+  {lab && <span class="wordmark__lab" aria-hidden="true">LAB</span>}
+</span>

@@ -1,0 +1,158 @@
+---
+import Visual from '../visuals/Visual.astro';
+import SmartLink from '../SmartLink.astro';
+import { discovery, discoveryThemes, editoriaById, editorias, isPublic, social } from '../../config/site';
+
+const items = discovery.filter(isPublic);
+const featured = items.find((d) => d.featured) ?? items[0];
+const rest = items.filter((d) => d !== featured);
+const usedEds = editorias.filter((e) => items.some((d) => d.editoria === e.id));
+const hasDemo = items.some((d) => d.demo);
+const isDev = import.meta.env.DEV;
+---
+<section class="disc sec" id="discovery" aria-labelledby="disc-title">
+  <div class="disc__bg" aria-hidden="true"></div>
+  <div class="wrap">
+    <header class="sec-head" data-reveal>
+      <span class="sec-head__num">03 / Discovery</span>
+      <h2 id="disc-title" class="sec-head__title">Byte <span class="disc__ital">Discovery</span></h2>
+      <p class="sec-head__lede">Materiais aprofundados: quando um post não basta, a conversa continua aqui.</p>
+    </header>
+
+    {hasDemo && (
+      <p class="disc__notice" role="note" data-reveal>
+        <span class="tag tag--demo">Exemplo</span>
+        Modo de desenvolvimento: itens de exemplo visíveis apenas localmente.
+      </p>
+    )}
+
+    {usedEds.length > 1 && (
+      <div class="filters disc__filters" role="group" aria-label="Filtrar conteúdos por editoria" data-filter-group="discovery" data-reveal>
+        <button class="filter" type="button" aria-pressed="true" data-filter="all">Todos</button>
+        {usedEds.map((e) => (
+          <button class="filter" type="button" aria-pressed="false" data-filter={e.id} data-accent={e.accent}><span class="dot"></span>Byte {e.name}</button>
+        ))}
+      </div>
+    )}
+
+    {items.length === 0 && (
+      <div class="disc-empty" data-reveal>
+        <div class="disc-empty__body">
+          <p class="disc-empty__kicker mono"><span class="disc-empty__pulse" aria-hidden="true"></span>Chegando em breve</p>
+          <p class="disc-empty__title">Conteúdos aprofundados a caminho.</p>
+          <p class="disc-empty__text">Guias, análises e explicações que vão além do post. Estes são os primeiros temas da fila:</p>
+        </div>
+        <ol class="disc-empty__themes" aria-label="Primeiros temas">
+          {discoveryThemes.map((t, i) => {
+            const ed = editoriaById(t.editoria);
+            return (
+              <li data-accent={ed.accent}>
+                <span class="disc-empty__n mono">0{i + 1}</span>
+                <span class="disc-empty__label">{t.label}</span>
+                <span class="disc-empty__ed mono">Byte {ed.name}</span>
+              </li>
+            );
+          })}
+        </ol>
+      </div>
+    )}
+
+    {items.length > 0 && <div class="disc__grid" data-filter-list="discovery">
+      {[featured, ...rest].map((d, i) => {
+        const ed = editoriaById(d.editoria);
+        return (
+          <article class:list={['card', { 'card--feat': i === 0 }]} data-accent={ed.accent} data-cat={d.editoria} data-reveal style={`--d:${(i % 3) * 0.06}s`}>
+            <div class="card__cover">
+              {d.image ? (
+                <img src={d.image} alt="" loading="lazy" decoding="async" width="800" height="560" />
+              ) : (
+                <>
+                  <Visual kind={d.visual} accent={ed.accent} seed={d.id} ratio={i === 0 ? 'square' : 'wide'} />
+                  {isDev && <span class="placeholder-note">Capa a substituir</span>}
+                </>
+              )}
+            </div>
+            <div class="card__body">
+              <div class="card__tags">
+                <span class="tag tag--solid">{d.category}</span>
+                {d.demo && <span class="tag tag--demo">Exemplo</span>}
+              </div>
+              <h3 class="card__title">{d.title}</h3>
+              <p class="card__sum">{d.summary}</p>
+              <div class="card__foot">
+                <span class="mono card__meta">
+                  Byte {ed.name}{d.readingMinutes ? ` · ${d.readingMinutes} min de leitura` : ''}
+                </span>
+                <SmartLink href={d.href} class="card__link">
+                  Ler conteúdo <span aria-hidden="true">→</span>
+                  <Fragment slot="pending">Publicação em breve</Fragment>
+                </SmartLink>
+              </div>
+            </div>
+          </article>
+        );
+      })}
+    </div>}
+  </div>
+</section>
+
+<style>
+  .disc { position: relative; background: var(--ice); color: var(--void); isolation: isolate; }
+  .disc__bg { position: absolute; inset: 0; z-index: -1; background-image: radial-gradient(rgb(11 9 20 / .14) 1px, transparent 1px); background-size: 18px 18px; mask-image: linear-gradient(180deg, #000, transparent 50%); }
+  .disc :global(.sec-head) { border-color: rgb(11 9 20 / .15); }
+  .disc :global(.sec-head__num), .disc :global(.sec-head__lede) { color: rgb(11 9 20 / .65); }
+  .disc__ital { color: var(--byte); }
+
+  .disc__notice { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; font-size: .9rem; color: rgb(11 9 20 / .7); margin-bottom: 1.5rem; }
+  .disc__notice .tag--demo { color: #4b5a00; border-color: #4b5a00; background: repeating-linear-gradient(-45deg, rgb(213 255 0 / .7) 0 6px, rgb(213 255 0 / .35) 6px 12px); }
+  .disc__filters { margin-bottom: 2rem; }
+  .disc .filter { border-color: rgb(11 9 20 / .25); color: rgb(11 9 20 / .75); }
+  .disc .filter:hover { color: var(--void); border-color: var(--void); }
+  .disc .filter[aria-pressed='true'] { background: var(--void); color: var(--ice); border-color: var(--void); }
+
+.disc-empty { display: grid; gap: 1.5rem; padding: clamp(1.25rem, 3vw, 2.25rem); background: var(--void); color: var(--ice); border-top: 3px solid var(--cyan); }
+  .disc-empty__body { display: grid; gap: .6rem; align-content: center; justify-items: start; }
+  .disc-empty__kicker { display: inline-flex; align-items: center; gap: .55rem; color: var(--cyan); font-size: .72rem; }
+  .disc-empty__pulse { width: .5rem; height: .5rem; border-radius: 50%; background: var(--cyan); box-shadow: 0 0 10px var(--cyan); }
+  .disc-empty__title { font-family: var(--f-display); font-weight: 700; font-size: clamp(1.4rem, 1rem + 1.6vw, 2.2rem); line-height: 1.05; letter-spacing: -.035em; text-wrap: balance; }
+  .disc-empty__text { color: var(--ice-70); font-size: .95rem; max-width: 44ch; }
+  .disc-empty__themes { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); border-top: 1px solid var(--line); }
+  .disc-empty__themes li { display: grid; grid-template-columns: 2rem minmax(0, 1fr) auto; align-items: center; gap: .75rem; padding: .7rem .25rem; border-bottom: 1px solid var(--line); }
+  .disc-empty__n { color: var(--ice-50); font-size: .7rem; }
+  .disc-empty__label { font-weight: 600; font-size: .95rem; }
+  .disc-empty__ed { color: var(--accent-text); font-size: .66rem; white-space: nowrap; }
+  @media (min-width: 900px) {
+    .disc-empty { grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); gap: 3rem; align-items: center; }
+    .disc-empty__themes { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 1.5rem; }
+  }
+
+  .disc__grid { display: grid; gap: 1.25rem; grid-template-columns: minmax(0, 1fr); }
+  .card { display: flex; flex-direction: column; background: var(--void); color: var(--ice); border: 1px solid var(--void); transition: transform .5s var(--ease), box-shadow .5s var(--ease); }
+  .card__cover { position: relative; aspect-ratio: 16 / 10; overflow: hidden; border-bottom: 3px solid var(--accent); }
+  .card__cover img { width: 100%; height: 100%; object-fit: cover; }
+  .card__cover :global(svg), .card__cover img { transition: transform .9s var(--ease); }
+  .card__body { display: flex; flex-direction: column; gap: .8rem; padding: 1.25rem; flex: 1; }
+  .card__tags { display: flex; flex-wrap: wrap; gap: .4rem; }
+  .card__title { font-size: clamp(1.35rem, 1.1rem + 1vw, 1.75rem); letter-spacing: -.03em; line-height: 1.05; }
+  .card__sum { color: var(--ice-70); font-size: .95rem; }
+  .card__foot { margin-top: auto; padding-top: 1rem; border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .75rem; }
+  .card__meta { font-size: .7rem; color: var(--ice-50); }
+  :global(.card__link) { display: inline-flex; align-items: center; gap: .4rem; min-height: 44px; font-family: var(--f-mono); font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; text-decoration: none; color: var(--accent-text); }
+  :global(.card__link.is-pending) { color: var(--ice-50); cursor: not-allowed; }
+  @media (hover: hover) {
+    .card:hover { transform: translateY(-4px); box-shadow: 8px 8px 0 var(--accent); }
+    .card:hover .card__cover :global(svg), .card:hover .card__cover img { transform: scale(1.05); }
+  }
+
+  @media (min-width: 700px) {
+  .disc__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .card--feat { grid-column: 1 / -1; }
+  }
+  @media (min-width: 1100px) {
+  .disc__grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .card--feat { grid-column: span 2; grid-row: span 2; }
+    .card--feat .card__cover { aspect-ratio: auto; flex: 1; min-height: 340px; }
+    .card--feat .card__body { flex: 0; padding: 1.75rem; }
+    .card--feat .card__title { font-size: clamp(2rem, 1.4rem + 1.6vw, 3rem); }
+  }
+</style>

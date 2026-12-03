@@ -1,0 +1,45 @@
+---
+/** Ícones dos destaques do Instagram (desenho original, traço + preenchimento na cor da editoria). */
+export type HighlightIconName = 'rocket' | 'flask' | 'code' | 'bars' | 'bolt' | 'gamepad';
+interface Props { name: HighlightIconName }
+const { name } = Astro.props;
+---
+<svg viewBox="0 0 48 48" aria-hidden="true" focusable="false" class="hl-icon">
+  {name === 'rocket' && (
+    <g fill="currentColor">
+      <path d="M33.5 9.5c-6.5.6-12 4.9-15.2 11.3l-3.5.4-4.3 5.2 5.6.8 5.7 5.7.8 5.6 5.2-4.3.4-3.5c6.4-3.2 10.7-8.7 11.3-15.2l.3-3.4z" />
+      <circle cx="29.5" cy="18.5" r="3" fill="#0B0914" />
+      <path d="M15.2 30.6c-2.6.4-4.6 2.8-5.2 8.4 5.6-.6 8-2.6 8.4-5.2z" opacity=".75" />
+    </g>
+  )}
+  {name === 'flask' && (
+    <g fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M19 8h10M20.5 8v11.5L10.5 36.5A2.5 2.5 0 0 0 12.7 40h22.6a2.5 2.5 0 0 0 2.2-3.5l-10-17V8" />
+      <path d="M14.3 30c3-1.8 6.2 1.8 9.7 0s6.6-1.8 9.7 0l2.6 6.3H11.7z" fill="currentColor" stroke-width="1.5" />
+    </g>
+  )}
+  {name === 'code' && (
+    <g fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M16 15 7 24l9 9M32 15l9 9-9 9M27 11l-6 26" />
+    </g>
+  )}
+  {name === 'bars' && (
+    <g fill="currentColor">
+      <rect x="8" y="27" width="6.5" height="12" rx="1" />
+      <rect x="17.5" y="21" width="6.5" height="18" rx="1" />
+      <rect x="27" y="14" width="6.5" height="25" rx="1" />
+      <rect x="36.5" y="8" width="6.5" height="31" rx="1" />
+    </g>
+  )}
+  {name === 'bolt' && (
+    <path d="M27.5 5 12 27h10.5l-3 16L36 20.5H25.2z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" />
+  )}
+  {name === 'gamepad' && (
+    <g fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M15 15h18c5.2 0 8.6 4.2 9.3 10.4l.7 6.3c.4 3.6-3.6 5.7-6.2 3.2L32 30.5H16l-4.8 4.4c-2.6 2.5-6.6.4-6.2-3.2l.7-6.3C6.4 19.2 9.8 15 15 15z" />
+      <path d="M15 20.5v6M12 23.5h6" />
+      <circle cx="32" cy="21.5" r=".9" fill="currentColor" /><circle cx="35.5" cy="25" r=".9" fill="currentColor" />
+      <circle cx="28.5" cy="25" r=".9" fill="currentColor" />
+    </g>
+  )}
+</svg>

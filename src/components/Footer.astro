@@ -1,0 +1,58 @@
+---
+import Wordmark from './Wordmark.astro';
+import { site, nav, social } from '../config/site';
+const socials = Object.values(social);
+---
+<footer class="ft" aria-labelledby="ft-title">
+  <div class="wrap">
+    <h2 id="ft-title" class="sr-only">Rodapé</h2>
+    <div class="ft__mark"><Wordmark lab /></div>
+    <div class="ft__grid">
+      <p class="ft__claim"><span lang="en" class="ft__tag">{site.tagline}</span><br /><span>{site.shortClaim}</span></p>
+      <nav aria-label="Seções do site">
+        <p class="mono ft__h">Navegação</p>
+        <ul>
+          <li><a href="#topo">Início</a></li>
+          {nav.map((n) => <li><a href={`#${n.id}`}>{n.label}</a></li>)}
+        </ul>
+      </nav>
+      <div>
+        <p class="mono ft__h">Canais</p>
+        <ul>
+          {socials.map((s) => (
+            <li>{s.href
+              ? <a href={s.href} target={s.href.startsWith('http') ? '_blank' : undefined} rel="noopener noreferrer">{s.label}{s.href.startsWith('http') && <span class="sr-only"> (abre em nova aba)</span>}</a>
+              : <span class="ft__soon">{s.label} <small>(em breve)</small></span>}</li>
+          ))}
+        </ul>
+      </div>
+    </div>
+    <div class="ft__base mono">
+      <span>© {site.copyrightYear} {site.name}. Todos os direitos reservados.</span>
+      {site.privacyPolicy
+        ? <a href={site.privacyPolicy}>Política de privacidade</a>
+        : <span>Este site não coleta dados pessoais nem usa cookies.</span>}
+      <a href="#topo">Voltar ao topo ↑</a>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .ft { padding-block: clamp(2rem, 5vw, 3.5rem) 1.5rem; border-top: 1px solid var(--line); background: var(--void); }
+  .ft__mark { font-size: clamp(48px, 12vw, 120px); height: 1em; margin-bottom: clamp(1.25rem, 3vw, 2rem); }
+  .ft__mark :global(.wordmark) { height: 100%; }
+  .ft__grid { display: grid; gap: 2rem; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ft__claim { grid-column: 1 / -1; font-family: var(--f-display); font-weight: 600; font-size: clamp(1.4rem, 1rem + 1.6vw, 2.2rem); letter-spacing: -.03em; line-height: 1.1; }
+  .ft__claim span:not(.ft__tag) { color: var(--ice-50); }
+  .ft__h { color: var(--ice-50); margin-bottom: .9rem; font-size: .7rem; }
+  .ft ul { display: grid; gap: .1rem; }
+  .ft ul a, .ft__soon { display: inline-block; padding: .35rem 0; text-decoration: none; color: var(--ice-70); transition: color .2s; }
+  .ft ul a:hover { color: var(--acid); }
+  .ft__soon { color: var(--ice-50); }
+  .ft__soon small { font-size: .75em; }
+  .ft__base { margin-top: 1.75rem; padding-top: 1.5rem; border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: .75rem 2rem; justify-content: space-between; font-size: .7rem; color: var(--ice-50); text-transform: none; letter-spacing: .03em; }
+  .ft__base a { color: var(--ice-70); text-decoration: none; }
+  .ft__base a:hover { color: var(--acid); }
+  @media (max-width: 899px) { .ft__grid > nav { display: none; } .ft__grid { grid-template-columns: 1fr; gap: 1.25rem; } }
+  @media (min-width: 900px) { .ft__grid { grid-template-columns: 2fr 1fr 1fr; } .ft__claim { grid-column: auto; } }
+</style>

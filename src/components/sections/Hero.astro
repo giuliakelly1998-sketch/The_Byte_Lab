@@ -1,0 +1,184 @@
+---
+import Wordmark from '../Wordmark.astro';
+import { site, editorias, projects } from '../../config/site';
+const featured = projects.find((p) => p.featured && p.href);
+const bars = [18, 26, 22, 34, 30, 41, 38, 52, 47, 60, 58, 72];
+---
+<section class="hero" id="topo" aria-labelledby="hero-title">
+  <div class="hero__grid-bg" aria-hidden="true"></div>
+  <div class="hero__glow" aria-hidden="true"></div>
+
+  <div class="wrap hero__inner">
+    <div class="hero__meta mono" aria-hidden="true">
+      <span>Index / {site.copyrightYear}</span>
+      <span class="hero__meta-mid">Ciência · Tecnologia · Código · Cultura</span>
+      <span>pt-BR</span>
+    </div>
+
+    <div class="hero__type">
+      {featured && (
+        <a class="hero__news hero-in" href="#projetos" style="--d:0s">
+          <span class="hero__news-tag mono">Novo</span>
+          <span><strong>{featured.name}</strong> já está no ar</span>
+          <span aria-hidden="true">→</span>
+        </a>
+      )}
+      <div class="hero__mark hero-in" style="--d:.05s">
+        <Wordmark lab label="THE BYTE LAB" />
+      </div>
+      <h1 id="hero-title" class="hero__title hero-in" style="--d:.2s">
+        <span class="sr-only">THE BYTE LAB — </span>
+        <span lang="en">Where <em>Code</em><br /> Meets <span class="hero__sci">Science.</span></span>
+      </h1>
+      <p class="hero__intro hero-in" style="--d:.32s">{site.intro}</p>
+      <div class="hero__ctas hero-in" style="--d:.42s">
+        <a href="#editorias" class="btn btn--primary" lang="en">Explore the Byte <span class="btn__arrow" aria-hidden="true">↘</span></a>
+        <a href="#projetos" class="btn">Conheça nossos projetos <span class="btn__arrow" aria-hidden="true">→</span></a>
+      </div>
+    </div>
+
+    <figure class="hero__plate hero-in" style="--d:.15s">
+      <div class="plate">
+        <span class="plate__corner plate__corner--tl" aria-hidden="true"></span>
+        <span class="plate__corner plate__corner--br" aria-hidden="true"></span>
+        <div class="plate__hud mono" aria-hidden="true">
+          <span>SOD · β-cage</span>
+          <span data-readout>θ 000°</span>
+        </div>
+        <canvas class="plate__canvas" data-molecule width="600" height="600" tabindex="0"
+          role="img" aria-label="Modelo 3D de uma gaiola sodalita, unidade estrutural de zeólitas"
+          aria-describedby="mol-hint"></canvas>
+        <span class="plate__band" aria-hidden="true"></span>
+        <p class="plate__hint mono" id="mol-hint"><span class="hint-touch">Arraste para girar</span><span class="hint-desk">Arraste ou use as setas do teclado para girar</span></p>
+        <button class="plate__toggle" type="button" data-mol-toggle aria-pressed="false" hidden>
+          <span class="plate__toggle-icon" aria-hidden="true"></span>
+          <span data-mol-label>Pausar rotação</span>
+        </button>
+      </div>
+
+      <div class="hero__code" aria-hidden="true">
+        <span class="hero__code-bar"><i></i><i></i><i></i> lab.py</span>
+<pre><code><span class="k">import</span> curiosity
+<span class="k">for</span> idea <span class="k">in</span> science:
+    byte = code(idea)
+    <span class="f">share</span>(byte)<span class="cursor">▍</span></code></pre>
+      </div>
+
+      <div class="hero__data" aria-hidden="true">
+        <span class="mono">Byte Data</span>
+        <svg viewBox="0 0 120 60" preserveAspectRatio="none">
+          {bars.map((b, i) => <rect x={i * 10 + 1} y={60 - b * .8} width="7" height={b * .8} />)}
+        </svg>
+      </div>
+
+      <figcaption class="mono">
+        <span>Fig. 01</span> Gaiola sodalita — unidade estrutural de zeólitas. Renderização em tempo real.
+      </figcaption>
+    </figure>
+
+    <nav class="hero__index" aria-label="Atalhos para as editorias">
+      <span class="mono hero__index-label">Editorias</span>
+      <ul>
+        {editorias.map((e, i) => (
+          <li data-accent={e.accent}>
+            <a href={`#ed-${e.id}`}><span class="dot"></span><span class="mono">0{i + 1}</span> Byte {e.name}</a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  </div>
+</section>
+
+<style>
+  .hero { position: relative; min-height: 100svh; padding-top: calc(var(--header-h) + 1rem); padding-bottom: 2rem; overflow: hidden; isolation: isolate; }
+  .hero__grid-bg { position: absolute; inset: 0; z-index: -2; background-image: linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px); background-size: 72px 72px; mask-image: radial-gradient(ellipse 80% 70% at 70% 40%, #000 20%, transparent 75%); opacity: .55; }
+  .hero__glow { position: absolute; z-index: -1; width: 70vmax; height: 70vmax; right: -25vmax; top: -20vmax; background: radial-gradient(circle, rgb(122 40 255 / .35), rgb(171 85 255 / .08) 45%, transparent 70%); pointer-events: none; }
+
+  .hero__inner { display: grid; gap: 2rem; grid-template-columns: minmax(0, 1fr); }
+  .hero__meta { display: flex; justify-content: space-between; gap: 1rem; color: var(--ice-50); font-size: .7rem; padding-bottom: .75rem; border-bottom: 1px solid var(--line); }
+  .hero__meta-mid { display: none; }
+
+  .hero__news { display: inline-flex; align-items: center; gap: .65rem; margin-bottom: 1.25rem; padding: .35rem .8rem .35rem .35rem; min-height: 40px; border: 1px solid rgb(122 40 255 / .6); background: rgb(122 40 255 / .14); text-decoration: none; font-size: .88rem; color: var(--ice); transition: border-color .25s, background .25s; }
+  .hero__news:hover { border-color: var(--acid); background: rgb(122 40 255 / .25); }
+  .hero__news strong { font-family: var(--f-display); letter-spacing: -.01em; }
+  .hero__news-tag { background: var(--acid); color: var(--void); font-weight: 700; font-size: .68rem; padding: .3em .55em; }
+  .hero__mark { font-size: clamp(64px, 19vw, 150px); height: 1em; margin-bottom: clamp(1.75rem, 4vw, 3rem); }
+  .hero__mark :global(.wordmark) { height: 100%; }
+  .hero__mark :global(.wordmark__lab) { color: var(--lavender); }
+  .hero__title { font-size: clamp(2.5rem, 10.5vw, 6.3rem); letter-spacing: -.05em; line-height: .92; font-weight: 700; }
+  .hero__title em { font-style: normal; font-family: var(--f-mono); font-weight: 500; font-size: .82em; letter-spacing: -.06em; color: var(--acid); }
+  .hero__sci { color: transparent; -webkit-text-stroke: 1.5px var(--ice); }
+  .hero__intro { margin-top: 1.5rem; max-width: 36ch; font-size: clamp(1.05rem, 1rem + .4vw, 1.3rem); color: var(--ice-70); line-height: 1.5; }
+  .hero__ctas { margin-top: 2rem; display: grid; gap: .75rem; }
+
+  /* Placa experimental */
+  .hero__plate { position: relative; margin: 0; padding: 0 0 3.4rem; }
+  .plate { position: relative; aspect-ratio: 1; background: radial-gradient(circle at 50% 45%, rgb(122 40 255 / .22), transparent 65%), #0d0a18; border: 1px solid var(--line-strong); overflow: hidden; touch-action: pan-y; }
+  .plate__canvas { width: 100%; height: 100%; cursor: grab; }
+  .plate__canvas:active { cursor: grabbing; }
+  .plate__corner { position: absolute; width: 18px; height: 18px; border-color: var(--acid); border-style: solid; z-index: 2; }
+  .plate__corner--tl { top: 10px; left: 10px; border-width: 2px 0 0 2px; }
+  .plate__corner--br { bottom: 10px; right: 10px; border-width: 0 2px 2px 0; }
+  .plate__hud { position: absolute; top: 12px; left: 38px; right: 14px; display: flex; justify-content: space-between; font-size: .7rem; color: var(--ice-70); z-index: 2; text-transform: none; }
+  .plate__band { position: absolute; left: -2%; width: 46%; top: 58%; height: 7%; background: var(--pink); transform: rotate(-4deg); mix-blend-mode: screen; opacity: .92; z-index: 1; pointer-events: none; }
+  .plate__hint { position: absolute; top: 34px; left: 38px; max-width: calc(100% - 52px); background: rgb(11 9 20 / .72); padding: .2em .45em; font-size: .7rem; color: var(--ice-70); text-transform: none; letter-spacing: .02em; line-height: 1.3; z-index: 2; }
+  .hint-desk { display: none; }
+  @media (min-width: 1024px) { .hint-touch { display: none; } .hint-desk { display: inline; } }
+  .plate__canvas:focus-visible { outline-offset: -4px; }
+  .plate__toggle { position: absolute; right: 36px; bottom: 8px; z-index: 4; display: inline-flex; align-items: center; gap: .5rem; min-height: 44px; padding: .5rem .75rem; font-family: var(--f-mono); font-size: .7rem; letter-spacing: .04em; color: var(--ice); background: rgb(11 9 20 / .85); border: 1px solid var(--line-strong); cursor: pointer; transition: border-color .25s, color .25s; }
+  .plate__toggle:hover { border-color: var(--acid); color: var(--acid); }
+  .plate__toggle-icon { width: 10px; height: 10px; border-left: 3px solid currentColor; border-right: 3px solid currentColor; }
+  .plate__toggle[aria-pressed='true'] .plate__toggle-icon { border: 0; border-left: 10px solid currentColor; border-top: 5px solid transparent; border-bottom: 5px solid transparent; width: 0; height: 0; }
+  .hero__plate figcaption { position: absolute; left: 0; right: 0; bottom: 0; font-size: .7rem; color: var(--ice-50); text-transform: none; letter-spacing: .02em; line-height: 1.4; }
+  .hero__plate figcaption span { color: var(--acid); text-transform: uppercase; margin-right: .5em; }
+
+  .hero__code { position: absolute; left: -.5rem; bottom: 5.4rem; width: min(70%, 300px); background: rgb(11 9 20 / .94); border: 1px solid var(--line-strong); font-family: var(--f-mono); font-size: clamp(.7rem, .62rem + .3vw, .8rem); z-index: 3; box-shadow: 0 20px 40px -20px #000; }
+  .hero__code-bar { display: flex; align-items: center; gap: .3rem; padding: .45rem .6rem; border-bottom: 1px solid var(--line); color: var(--ice-50); font-size: .7rem; }
+  .hero__code-bar i { width: 6px; height: 6px; border-radius: 50%; background: var(--line-strong); }
+  .hero__code-bar i:first-child { background: var(--pink); }
+  .hero__code pre { margin: 0; padding: .7rem .8rem .8rem; color: var(--ice-70); line-height: 1.55; white-space: pre; overflow: hidden; }
+  .hero__code .k { color: var(--lavender); }
+  .hero__code .f { color: var(--acid); }
+  .cursor { color: var(--acid); animation: blink 1.1s steps(1) 6 forwards; }
+  @keyframes blink { 50% { opacity: 0; } }
+
+  .hero__data { position: absolute; right: -.5rem; top: 4.2rem; width: min(40%, 170px); padding: .55rem .6rem .5rem; background: rgb(11 9 20 / .94); border: 1px solid var(--line-strong); z-index: 3; }
+  .hero__data .mono { font-size: .7rem; color: var(--cyan); display: block; margin-bottom: .35rem; }
+  .hero__data svg { width: 100%; height: 44px; }
+  .hero__data rect { fill: var(--cyan); opacity: .85; }
+
+  @media (max-width: 1023px) { .hero__index { display: none !important; } }
+  .hero__index { display: grid; gap: .75rem; padding-top: 1.25rem; border-top: 1px solid var(--line); }
+  .hero__index-label { color: var(--ice-50); font-size: .7rem; }
+  .hero__index ul { display: flex; flex-wrap: wrap; gap: .5rem; }
+  .hero__index a { display: inline-flex; align-items: center; gap: .5rem; min-height: 40px; padding: .4rem .8rem; border: 1px solid var(--line-strong); text-decoration: none; font-family: var(--f-display); font-weight: 600; font-size: .9rem; text-transform: uppercase; letter-spacing: -.01em; transition: border-color .25s, background .25s, color .25s; }
+  .hero__index a .mono { font-size: .7rem; color: var(--ice-50); }
+  .hero__index a:hover { border-color: var(--accent); color: var(--accent-text); }
+
+  /* entrada */
+  .js .hero-in { opacity: 0; transform: translateY(18px); animation: heroIn 1s var(--ease) forwards; animation-delay: var(--d); }
+  @keyframes heroIn { to { opacity: 1; transform: none; } }
+
+  @media (min-width: 560px) {
+    .hero__ctas { grid-template-columns: auto auto; justify-content: start; }
+    .hero__meta-mid { display: inline; }
+  }
+  @media (min-width: 1024px) {
+    .hero { display: flex; align-items: stretch; }
+    .hero__inner { grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); grid-template-rows: auto 1fr auto; column-gap: clamp(2rem, 5vw, 5rem); row-gap: 2.5rem; }
+    .hero__meta, .hero__index { grid-column: 1 / -1; }
+    .hero__type { align-self: center; }
+    .hero__plate { align-self: center; }
+    .hero__index { grid-template-columns: auto 1fr; align-items: center; gap: 2rem; }
+    .hero__index ul { justify-content: flex-end; }
+    .hero__code { left: -3.5rem; }
+    .hero__data { right: -1.5rem; }
+  }
+  @media (min-width: 1600px) {
+    .hero__news { display: inline-flex; align-items: center; gap: .65rem; margin-bottom: 1.25rem; padding: .35rem .8rem .35rem .35rem; min-height: 40px; border: 1px solid rgb(122 40 255 / .6); background: rgb(122 40 255 / .14); text-decoration: none; font-size: .88rem; color: var(--ice); transition: border-color .25s, background .25s; }
+  .hero__news:hover { border-color: var(--acid); background: rgb(122 40 255 / .25); }
+  .hero__news strong { font-family: var(--f-display); letter-spacing: -.01em; }
+  .hero__news-tag { background: var(--acid); color: var(--void); font-weight: 700; font-size: .68rem; padding: .3em .55em; }
+  .hero__mark { font-size: 170px; }
+  }
+</style>

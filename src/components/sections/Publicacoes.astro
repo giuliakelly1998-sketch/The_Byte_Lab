@@ -1,0 +1,144 @@
+---
+import Visual from '../visuals/Visual.astro';
+import HighlightIcon from '../HighlightIcon.astro';
+import { posts as allPosts, editorias, editoriaById, isPublic, social, highlights } from '../../config/site';
+const posts = allPosts.filter(isPublic);
+const usedEds = editorias.filter((e) => posts.some((p) => p.editoria === e.id));
+const hasDemo = posts.some((p) => p.demo);
+---
+<section class="pubs sec" id="publicacoes" aria-labelledby="pubs-title">
+  <div class="wrap">
+    <header class="sec-head" data-reveal>
+      <span class="sec-head__num">04 / Feed</span>
+      <h2 id="pubs-title" class="sec-head__title">Últimas publicações</h2>
+      <div class="sec-head__lede pubs__lede">
+        <p>Direto do {social.instagram.handle}, organizado por editoria.</p>
+        <a class="btn" href={social.instagram.href} target="_blank" rel="noopener noreferrer">
+          Ver perfil no Instagram <span class="sr-only">(abre em nova aba)</span><span class="btn__arrow" aria-hidden="true">↗</span>
+        </a>
+      </div>
+    </header>
+
+    {posts.length === 0 ? (
+      <div class="pubs-empty" data-reveal>
+        <div class="pubs-empty__text">
+          <p class="kicker">Feed em sincronia manual</p>
+          <p class="pubs-empty__title">As publicações aparecem aqui assim que forem cadastradas.</p>
+          <p class="pubs-empty__desc">Até lá, os destaques do perfil reúnem tudo por tema.</p>
+        </div>
+        <ul class="hl" aria-label="Destaques do perfil no Instagram">
+          {highlights.map((h) => {
+            const inner = (
+              <>
+                <span class="hl__ring" aria-hidden="true"><HighlightIcon name={h.icon} /></span>
+                <span class="hl__label">{h.label}</span>
+                <span class="hl__cap">{h.caption}</span>
+              </>
+            );
+            return (
+              <li data-accent={h.accent}>
+                {h.href
+                  ? <a class="hl__item" href={h.href} target="_blank" rel="noopener noreferrer">{inner}<span class="sr-only"> (abre em nova aba)</span></a>
+                  : <div class="hl__item">{inner}</div>}
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+    ) : (
+      <>
+    <div class="pubs__bar" data-reveal>
+      <div class="filters" role="group" aria-label="Filtrar publicações por editoria" data-filter-group="posts">
+        <button class="filter" type="button" aria-pressed="true" data-filter="all">Todas</button>
+        {usedEds.map((e) => (
+          <button class="filter" type="button" aria-pressed="false" data-filter={e.id} data-accent={e.accent}><span class="dot"></span>{e.name}</button>
+        ))}
+      </div>
+      {hasDemo && (
+        <p class="pubs__note"><span class="tag tag--demo">Exemplo</span> Modo de desenvolvimento: itens de exemplo visíveis apenas localmente.</p>
+      )}
+    </div>
+
+    <p class="sr-only" aria-live="polite" data-filter-status="posts"></p>
+
+    <ul class="pubs__grid" data-filter-list="posts">
+      {posts.map((p, i) => {
+        const ed = editoriaById(p.editoria);
+        const inner = (
+          <>
+            <div class="post__img">
+              {p.image ? <img src={p.image} alt="" loading="lazy" decoding="async" width="600" height="600" /> : <Visual kind={p.visual} accent={ed.accent} seed={p.id} ratio="square" />}
+            </div>
+            <div class="post__overlay">
+              <span class="post__ed"><span>Byte</span> {ed.name}</span>
+              <span class="post__title">{p.title}</span>
+            </div>
+            <div class="post__meta">
+              {p.demo && <span class="tag tag--demo">Exemplo</span>}
+              <span class="post__go mono">{p.href ? <>Abrir post <span aria-hidden="true">↗</span></> : ''}</span>
+            </div>
+          </>
+        );
+        return (
+          <li class="post" data-accent={ed.accent} data-cat={p.editoria} data-reveal style={`--d:${(i % 3) * 0.06}s`}>
+            {p.href ? (
+              <a class="post__card" href={p.href} target="_blank" rel="noopener noreferrer">{inner}</a>
+            ) : (
+              <div class="post__card is-pending">{inner}</div>
+            )}
+          </li>
+        );
+      })}
+    </ul>
+    <p class="pubs__empty is-hidden" data-filter-empty="posts">Nenhuma publicação cadastrada nesta editoria ainda.</p>
+      </>
+    )}
+  </div>
+</section>
+
+<style>
+  .pubs { background: linear-gradient(180deg, var(--void), var(--void-2)); border-top: 1px solid var(--line); }
+  .pubs__lede { display: grid; gap: .75rem; justify-items: start; }
+  @media (max-width: 899px) { .pubs__lede .btn { display: none; } }
+  .pubs__bar { display: grid; gap: 1rem; margin-bottom: 2rem; }
+  .pubs__note { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; font-size: .88rem; color: var(--ice-70); }
+  .pubs__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; }
+  .post__card { position: relative; display: block; aspect-ratio: 4 / 5; overflow: hidden; text-decoration: none; background: var(--void-2); border: 1px solid var(--line); }
+  .post__img { position: absolute; inset: 0; }
+  .post__img img { width: 100%; height: 100%; object-fit: cover; }
+  .post__img :global(svg), .post__img img { transition: transform .9s var(--ease), filter .5s; }
+  .post__overlay { position: absolute; inset: 0; display: flex; flex-direction: column; gap: .5rem; padding: .8rem; background: linear-gradient(180deg, rgb(11 9 20 / .85) 0%, rgb(11 9 20 / .25) 55%, rgb(11 9 20 / .7)); }
+  .post__ed { font-family: var(--f-display); font-weight: 700; text-transform: uppercase; font-size: clamp(1.05rem, .8rem + 1.4vw, 1.9rem); line-height: .9; letter-spacing: -.03em; color: var(--accent-text); }
+  .post__ed span { display: block; color: var(--ice); }
+  .post__title { font-weight: 600; font-size: clamp(.85rem, .78rem + .3vw, 1.05rem); line-height: 1.25; max-width: 16ch; }
+  .post__meta { position: absolute; left: .8rem; right: .8rem; bottom: .7rem; display: flex; flex-wrap: wrap; gap: .4rem; justify-content: space-between; align-items: center; }
+  .post__meta .tag { font-size: .7rem; }
+  .post__go { font-size: .7rem; color: var(--ice-70); }
+  .post__card.is-pending { cursor: default; }
+  a.post__card:hover .post__img :global(svg), a.post__card:hover .post__img img { transform: scale(1.06); }
+  a.post__card:hover { border-color: var(--accent); }
+  .pubs-empty { display: grid; gap: 1.5rem; padding: clamp(1.25rem, 3vw, 2rem); border: 1px solid var(--line-strong); background: radial-gradient(circle at 100% 0%, rgb(255 66 200 / .12), transparent 55%), var(--void); }
+  .pubs-empty__text { display: grid; gap: .6rem; justify-items: start; }
+  .pubs-empty__title { font-family: var(--f-display); font-weight: 700; font-size: clamp(1.3rem, 1rem + 1.4vw, 2rem); line-height: 1.04; letter-spacing: -.035em; max-width: 18ch; text-wrap: balance; }
+  .pubs-empty__desc { color: var(--ice-70); max-width: 48ch; }
+  .hl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem .6rem; align-self: center; }
+  .hl__item { display: grid; justify-items: center; gap: .5rem; text-align: center; text-decoration: none; }
+  .hl__ring { display: grid; place-items: center; width: clamp(56px, 15vw, 76px); aspect-ratio: 1; border-radius: 50%; border: 3px solid var(--accent); color: var(--accent); background: radial-gradient(circle at 50% 40%, color-mix(in srgb, var(--accent) 14%, transparent), transparent 70%); transition: transform .4s var(--ease), box-shadow .4s var(--ease); }
+  .hl__ring :global(.hl-icon) { width: 60%; height: 60%; }
+  .hl__label { font-family: var(--f-display); font-weight: 700; font-size: clamp(.9rem, .8rem + .4vw, 1.05rem); text-transform: uppercase; letter-spacing: -.01em; line-height: 1; }
+  .hl__cap { font-size: .75rem; line-height: 1.3; color: var(--accent-text); max-width: 12ch; }
+  a.hl__item:hover .hl__ring { transform: translateY(-3px); box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 25%, transparent); }
+  @media (min-width: 600px) { .hl { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+  @media (min-width: 960px) { .hl { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (min-width: 1280px) { .hl { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+  @media (min-width: 960px) { .pubs-empty { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; } }
+  .pubs__empty { color: var(--ice-50); padding: 2rem 0; }
+
+  @media (min-width: 760px) {
+    .pubs__grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .75rem; }
+    .post__overlay { padding: 1.2rem; }
+    .post__meta { left: 1.2rem; right: 1.2rem; bottom: 1rem; }
+    .post__meta .tag, .post__go { font-size: .7rem; }
+  }
+  @media (min-width: 1500px) { .pubs__grid { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+</style>

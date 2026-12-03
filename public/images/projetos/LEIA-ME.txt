@@ -1,0 +1,1 @@
+Coloque aqui as imagens de projetos (webp/avif recomendados, nomes descritivos: ex. projetos-tema-2026.webp). Registre a origem em docs/ASSETS.md.

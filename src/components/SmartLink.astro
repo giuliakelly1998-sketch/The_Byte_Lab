@@ -1,0 +1,28 @@
+---
+/**
+ * Link "honesto": se o destino existir, renderiza <a>; se for null,
+ * renderiza texto não clicável ("em breve") — nunca um link falso.
+ */
+interface Props {
+  href: string | null | undefined;
+  class?: string;
+  external?: boolean;
+  ariaLabel?: string;
+}
+const { href, class: cls = '', external, ariaLabel } = Astro.props;
+const isExternal = external ?? (!!href && /^(https?:|mailto:)/.test(href));
+const newTab = isExternal && !!href && !href.startsWith('mailto:');
+---
+{href ? (
+  <a
+    href={href}
+    class:list={[cls]}
+    aria-label={ariaLabel}
+    target={newTab ? '_blank' : undefined}
+    rel={isExternal ? 'noopener noreferrer' : undefined}
+  ><slot />{newTab && <span class="sr-only"> (abre em nova aba)</span>}</a>
+) : (
+  <span class:list={[cls, 'is-pending']}>
+    <slot name="pending"><slot /></slot>
+  </span>
+)}
