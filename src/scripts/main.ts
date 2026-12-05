@@ -356,3 +356,20 @@ if (canvas) {
   if ('requestIdleCallback' in window) (window as any).requestIdleCallback(boot, { timeout: 800 });
   else setTimeout(boot, 200);
 }
+
+/* Seletor de idioma */
+const langBtn = document.querySelector<HTMLButtonElement>('[data-lang-toggle]');
+const langMenu = document.querySelector<HTMLElement>('[data-lang-menu]');
+if (langBtn && langMenu) {
+  const setLang = (open: boolean) => { langBtn.setAttribute('aria-expanded', String(open)); langMenu.hidden = !open; };
+  langBtn.addEventListener('click', () => {
+    const open = langBtn.getAttribute('aria-expanded') !== 'true';
+    setLang(open);
+    if (open) langMenu.querySelector<HTMLElement>('[aria-current]')?.focus();
+  });
+  document.addEventListener('click', (e) => { if (!(e.target as Element).closest('[data-lang]')) setLang(false); });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && langBtn.getAttribute('aria-expanded') === 'true') { setLang(false); langBtn.focus(); }
+  });
+  langMenu.addEventListener('focusout', (e) => { if (!(e.relatedTarget as Element | null)?.closest('[data-lang]')) setLang(false); });
+}

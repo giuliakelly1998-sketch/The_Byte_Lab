@@ -3,7 +3,15 @@
 import { getLang, t } from '../../i18n';
 const lang = getLang(Astro.currentLocale);
 const T = t(lang);
-const [a, w1, b, w2, c, w3, d, w4, e] = T.aboutLead;
+const parts = [...T.aboutLead];
+const hl = ['acid', 'cyan', 'pink', 'void'];
+// Mantém a pontuação colada à tarja (ex.: "ciência," nunca quebra antes da vírgula).
+const words = hl.map((cls, i) => {
+  const next = parts[2 * i + 2] ?? '';
+  const punct = next.match(/^[^\s]*/)![0];
+  parts[2 * i + 2] = next.slice(punct.length);
+  return { cls, word: parts[2 * i + 1], punct };
+});
 ---
 <section class="about" id="sobre" aria-labelledby="about-title">
   <div class="about__noise" aria-hidden="true"></div>
@@ -11,7 +19,7 @@ const [a, w1, b, w2, c, w3, d, w4, e] = T.aboutLead;
     <h2 id="about-title" class="about__kicker mono" data-reveal><span class="about__q" aria-hidden="true">“</span>{T.manifesto}<span class="sr-only"> — {T.aboutTitle}</span></h2>
 
     <p class="about__lead" data-reveal>
-      {a}<mark class="hl-acid">{w1}</mark>{b}<mark class="hl-cyan">{w2}</mark>{c}<mark class="hl-pink">{w3}</mark>{d}<mark class="hl-void">{w4}</mark>{e}
+      {parts[0]}{words.map((w, i) => (<><span class="about__w"><mark class={`hl-${w.cls}`}>{w.word}</mark>{w.punct}</span>{parts[2 * i + 2]}</>))}
     </p>
 
     <div class="about__foot">
@@ -32,8 +40,9 @@ const [a, w1, b, w2, c, w3, d, w4, e] = T.aboutLead;
   .about__kicker::after { content: ''; flex: 1; height: 1px; background: rgb(245 240 250 / .35); }
   .about__q { font-family: var(--f-display); font-size: 3.2rem; line-height: .5; height: .45em; color: var(--acid); letter-spacing: 0; }
 
-  .about__lead { margin: 0; max-width: 22ch; font-family: var(--f-display); font-weight: 600; font-size: clamp(1.7rem, 1rem + 3.4vw, 4rem); line-height: 1.2; letter-spacing: -.04em; text-wrap: balance; }
-  .about__lead mark { color: var(--void); padding: .02em .12em .06em; margin: 0 -.02em; border-radius: 2px; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+  .about__lead { margin: 0; max-width: 22ch; font-family: var(--f-display); font-weight: 600; font-size: clamp(1.7rem, 1rem + 3.4vw, 4rem); line-height: 1.38; letter-spacing: -.035em; text-wrap: balance; }
+  .about__lead mark { color: var(--void); padding: .04em .16em .08em; margin: 0 .04em 0 0; border-radius: 3px; line-height: 1; display: inline-block; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+  .about__w { white-space: nowrap; }
   .hl-acid { background: var(--acid); }
   .hl-cyan { background: var(--cyan); }
   .hl-pink { background: var(--pink); }
