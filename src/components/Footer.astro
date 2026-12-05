@@ -1,13 +1,10 @@
 ---
 import Wordmark from './Wordmark.astro';
-import { site, nav, social } from '../config/site';
+import { site, nav } from '../config/site';
 import { getLang, t } from '../i18n';
 const lang = getLang(Astro.currentLocale);
 const T = t(lang);
 const label = (id: string) => (T.nav as Record<string, string>)[id] ?? id;
-const socials = [
-  { ...social.instagram }, { ...social.youtube }, { ...social.github }, { ...social.contact, label: T.contact },
-];
 ---
 <footer class="ft" aria-labelledby="ft-title">
   <div class="wrap">
@@ -18,22 +15,11 @@ const socials = [
         <p class="ft__claim"><span lang="en" class="ft__tag">{site.tagline}</span></p>
       </div>
       <nav aria-label={T.footerNav}>
-        <p class="mono ft__h">{T.footerNav}</p>
         <ul>
           <li><a href="#topo">{T.home}</a></li>
           {nav.map((n) => <li><a href={`#${n.id}`}>{label(n.id)}</a></li>)}
         </ul>
       </nav>
-      <div>
-        <p class="mono ft__h">{T.footerChannels}</p>
-        <ul>
-          {socials.map((s) => (
-            <li>{s.href
-              ? <a href={s.href} target={s.href.startsWith('http') ? '_blank' : undefined} rel="noopener noreferrer">{s.label}{s.href.startsWith('http') && <span class="sr-only"> {T.newTab}</span>}</a>
-              : <span class="ft__soon">{s.label} <small>{T.soonSmall}</small></span>}</li>
-          ))}
-        </ul>
-      </div>
     </div>
     <div class="ft__base mono">
       <span>© {site.copyrightYear} {site.name}. {T.rights}</span>
@@ -47,12 +33,13 @@ const socials = [
   .ft { padding-block: clamp(2.5rem, 6vw, 4.5rem) 1.5rem; border-top: 1px solid var(--line); background: var(--void); }
   .ft__grid { display: grid; gap: 2.25rem; grid-template-columns: minmax(0, 1fr); align-items: start; }
   .ft__brand { display: grid; gap: 1rem; }
-  .ft__mark { font-size: clamp(52px, 9vw, 88px); height: 1em; }
+  .ft__mark { font-size: clamp(44px, 6vw, 64px); height: 1em; }
   .ft__mark :global(.wordmark) { height: 100%; }
   .ft__claim { margin: 0; font-family: var(--f-display); font-weight: 600; font-size: clamp(1.15rem, 1rem + .6vw, 1.45rem); letter-spacing: -.02em; line-height: 1.2; color: var(--ice); }
   .ft__h { color: var(--ice-50); margin: 0 0 .9rem; padding-bottom: .7rem; border-bottom: 1px solid var(--line); font-size: .7rem; letter-spacing: .12em; }
   .ft ul { list-style: none; margin: 0; padding: 0; display: grid; gap: .1rem; }
-  .ft nav ul { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 1.5rem; }
+  .ft nav { align-self: end; justify-self: end; }
+  .ft nav ul { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .25rem 1.6rem; }
   .ft ul a, .ft__soon { display: inline-block; padding: .3rem 0; text-decoration: none; color: var(--ice-70); font-size: .95rem; transition: color .2s; }
   .ft ul a:hover { color: var(--acid); }
   .ft__soon { color: var(--ice-50); }
@@ -61,6 +48,5 @@ const socials = [
   .ft__base a { color: var(--ice-70); text-decoration: none; }
   .ft__base a:hover { color: var(--acid); }
   @media (max-width: 899px) { .ft__grid > nav { display: none; } }
-  @media (min-width: 600px) and (max-width: 899px) { .ft__grid { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 2rem; } }
-  @media (min-width: 900px) { .ft__grid { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, .7fr); gap: 3rem; } }
+  @media (min-width: 900px) { .ft__grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 3rem; } }
 </style>

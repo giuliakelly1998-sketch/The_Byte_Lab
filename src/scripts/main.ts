@@ -373,3 +373,19 @@ if (langBtn && langMenu) {
   });
   langMenu.addEventListener('focusout', (e) => { if (!(e.relatedTarget as Element | null)?.closest('[data-lang]')) setLang(false); });
 }
+
+/* Copiar e-mail de contato */
+document.querySelectorAll<HTMLButtonElement>('[data-copy]').forEach((btn) => {
+  if (!navigator.clipboard) return;
+  btn.hidden = false;
+  const label = btn.querySelector('[data-copy-label]');
+  const original = label?.textContent ?? '';
+  btn.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(btn.dataset.copy ?? '');
+      btn.classList.add('is-done');
+      if (label) label.textContent = btn.dataset.copied ?? original;
+      setTimeout(() => { btn.classList.remove('is-done'); if (label) label.textContent = original; }, 2200);
+    } catch { /* sem permissão: o link de e-mail continua disponível */ }
+  });
+});
