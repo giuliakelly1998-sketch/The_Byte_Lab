@@ -2,28 +2,23 @@
 import HighlightIcon from '../HighlightIcon.astro';
 import { editorias, posts, isPublic, social } from '../../config/site';
 const hasPosts = (id: string) => posts.filter(isPublic).some((p) => p.editoria === id);
+import { getLang, t, editoriaText } from '../../i18n';
+const lang = getLang(Astro.currentLocale);
+const T = t(lang);
 const dest = (e: (typeof editorias)[number]) =>
-  e.href ? { href: e.href, ext: true, label: 'Acessar' }
-  : hasPosts(e.id) ? { href: '#publicacoes', ext: false, label: 'Ver publicações' }
-  : { href: social.instagram.href, ext: true, label: 'Ver no Instagram' };
+  e.href ? { href: e.href, ext: true, label: T.access }
+  : hasPosts(e.id) ? { href: '#publicacoes', ext: false, label: T.seePosts }
+  : { href: social.instagram.href, ext: true, label: T.seeIg };
 const icon = { breaking: 'bolt', science: 'flask', code: 'code', data: 'bars', culture: 'gamepad' } as const;
-const tagline = {
-  breaking: 'O que acabou de acontecer na ciência e na tecnologia.',
-  science: 'Química, física e os experimentos que explicam o mundo.',
-  code: 'Programação na prática, de Python à inteligência artificial.',
-  data: 'Números, gráficos e o que os dados realmente dizem.',
-  culture: 'Memes, referências e a vida de quem vive de exatas.',
-} as const;
 ---
 <section class="eds sec" id="editorias" aria-labelledby="eds-title">
   <div class="wrap">
     <header class="sec-head" data-reveal>
-      <span class="sec-head__num">02 / Editorias</span>
-      <h2 id="eds-title" class="sec-head__title">Cinco universos.</h2>
-      <p class="sec-head__lede">Uma publicação, cinco frequências. Escolha por onde entrar.</p>
+      <h2 id="eds-title" class="sec-head__title">{T.edsTitle}</h2>
+      <p class="sec-head__lede">{T.edsLede}</p>
     </header>
 
-    <ol class="eds__grid">
+    <ul class="eds__grid">
       {editorias.map((e, i) => {
         const d = dest(e);
         return (
@@ -32,14 +27,14 @@ const tagline = {
               <span class="ed__ring" aria-hidden="true"><HighlightIcon name={icon[e.id]} /></span>
               <span class="ed__body">
                 <span class="ed__name"><span class="ed__byte">Byte</span><span class="ed__word">{e.name}</span></span>
-                <span class="ed__desc">{tagline[e.id]}</span>
-                <span class="ed__go mono">{d.label}<span class="ed__arrow" aria-hidden="true">{d.ext ? '↗' : '→'}</span>{d.ext && <span class="sr-only"> (abre em nova aba)</span>}</span>
+                <span class="ed__desc">{editoriaText[lang][e.id].tagline}</span>
+                <span class="ed__go mono">{d.label}<span class="ed__arrow" aria-hidden="true">{d.ext ? '↗' : '→'}</span>{d.ext && <span class="sr-only"> {T.newTab}</span>}</span>
               </span>
             </a>
           </li>
         );
       })}
-    </ol>
+    </ul>
   </div>
 </section>
 

@@ -1,45 +1,55 @@
 ---
 import Wordmark from './Wordmark.astro';
 import { nav, social } from '../config/site';
+import { getLang, t, LANGS, LANG_META } from '../i18n';
+const lang = getLang(Astro.currentLocale);
+const T = t(lang);
+const label = (id: string) => (T.nav as Record<string, string>)[id] ?? id;
 ---
 <header class="hdr" data-header>
   <div class="hdr__progress" data-progress aria-hidden="true"></div>
   <div class="hdr__inner wrap">
-    <a href="#topo" class="hdr__brand" aria-label="THE BYTE LAB — voltar ao início">
+    <a href="#topo" class="hdr__brand" aria-label={`THE BYTE LAB — ${T.home}`}>
       <Wordmark lab />
     </a>
 
-    <nav class="hdr__nav" aria-label="Seções">
+    <nav class="hdr__nav" aria-label={T.navLabel}>
       <ul>
-        {nav.map((n, i) => (
-          <li><a href={`#${n.id}`} data-nav={n.id}>{n.label}</a></li>
+        {nav.map((n) => (
+          <li><a href={`#${n.id}`} data-nav={n.id}>{label(n.id)}</a></li>
         ))}
       </ul>
     </nav>
 
+    <nav class="lang" aria-label={T.langLabel}>
+      {LANGS.map((l) => (
+        <a href={LANG_META[l].path} hreflang={LANG_META[l].html} lang={LANG_META[l].html} aria-current={l === lang ? 'true' : undefined} class:list={['lang__a', { 'is-on': l === lang }]}>
+          <span aria-hidden="true">{LANG_META[l].short}</span><span class="sr-only">{LANG_META[l].label}</span>
+        </a>
+      ))}
+    </nav>
+
     <a class="hdr__ig" href={social.instagram.href} target="_blank" rel="noopener noreferrer">
-      {social.instagram.handle}<span class="sr-only"> no Instagram (abre em nova aba)</span><span aria-hidden="true">↗</span>
+      {social.instagram.handle}<span class="sr-only"> {T.onInstagram} {T.newTab}</span><span aria-hidden="true">↗</span>
     </a>
 
-    <button class="hdr__toggle" type="button" aria-expanded="false" aria-controls="menu-mobile" data-menu-toggle>
-      <span class="sr-only">Abrir menu</span>
+    <button class="hdr__toggle" type="button" aria-expanded="false" aria-controls="menu-mobile" data-menu-toggle data-open={T.menuOpen} data-close={T.menuClose}>
+      <span class="sr-only">{T.menuOpen}</span>
       <span class="hdr__bars" aria-hidden="true"><i></i><i></i></span>
     </button>
   </div>
 
   <div class="menu" id="menu-mobile" data-menu hidden>
-    <nav aria-label="Menu principal" class="wrap">
+    <nav aria-label={T.navLabel} class="wrap">
       <ul>
         {nav.map((n, i) => (
           <li style={`--i:${i}`}>
-            <a href={`#${n.id}`} data-nav={n.id} data-menu-link>
-              {n.label}
-            </a>
+            <a href={`#${n.id}`} data-nav={n.id} data-menu-link>{label(n.id)}</a>
           </li>
         ))}
       </ul>
       <a class="btn btn--primary menu__cta" href={social.instagram.href} target="_blank" rel="noopener noreferrer">
-        Seguir {social.instagram.handle} <span class="sr-only">no Instagram (abre em nova aba)</span><span class="btn__arrow" aria-hidden="true">↗</span>
+        {T.follow} {social.instagram.handle} <span class="sr-only">{T.onInstagram} {T.newTab}</span><span class="btn__arrow" aria-hidden="true">↗</span>
       </a>
     </nav>
   </div>
@@ -63,7 +73,12 @@ import { nav, social } from '../config/site';
   .hdr__ig { display: none; font-family: var(--f-mono); font-size: .75rem; letter-spacing: .04em; text-decoration: none; padding: .5rem .8rem; border: 1px solid var(--line-strong); transition: border-color .25s, color .25s; }
   .hdr__ig:hover { border-color: var(--pink); color: var(--pink); }
 
-  .hdr__toggle { margin-left: auto; width: 48px; height: 48px; display: grid; place-items: center; background: none; border: 1px solid var(--line-strong); cursor: pointer; position: relative; z-index: 2; }
+  .lang { display: flex; margin-left: auto; border: 1px solid var(--line-strong); position: relative; z-index: 2; }
+  .lang__a { display: grid; place-items: center; min-width: 38px; height: 34px; padding: 0 .5rem; font-family: var(--f-mono); font-size: .7rem; letter-spacing: .06em; text-decoration: none; color: var(--ice-50); transition: color .2s, background .2s; }
+  .lang__a + .lang__a { border-left: 1px solid var(--line); }
+  .lang__a:hover { color: var(--ice); }
+  .lang__a.is-on { background: var(--ice); color: var(--void); font-weight: 700; }
+  .hdr__toggle { margin-left: .6rem; width: 48px; height: 48px; display: grid; place-items: center; background: none; border: 1px solid var(--line-strong); cursor: pointer; position: relative; z-index: 2; }
   .hdr__bars { width: 20px; height: 10px; position: relative; }
   .hdr__bars i { position: absolute; left: 0; width: 100%; height: 2px; background: var(--ice); transition: transform .35s var(--ease), top .35s var(--ease); }
   .hdr__bars i:first-child { top: 0; }
@@ -84,6 +99,7 @@ import { nav, social } from '../config/site';
 
   @media (min-width: 1024px) {
     .hdr__nav { display: block; }
+    .lang { margin-left: 0; }
     .hdr__toggle, .menu { display: none; }
   }
   @media (min-width: 1280px) { .hdr__ig { display: inline-flex; gap: .4rem; } }

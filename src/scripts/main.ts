@@ -28,7 +28,7 @@ const menu = document.querySelector<HTMLElement>('[data-menu]');
 function setMenu(open: boolean) {
   if (!toggle || !menu) return;
   toggle.setAttribute('aria-expanded', String(open));
-  toggle.querySelector('.sr-only')!.textContent = open ? 'Fechar menu' : 'Abrir menu';
+  toggle.querySelector('.sr-only')!.textContent = (open ? toggle.dataset.close : toggle.dataset.open) ?? '';
   menu.hidden = !open;
   header?.classList.toggle('is-open', open);
   document.body.style.overflow = open ? 'hidden' : '';
@@ -127,7 +127,7 @@ document.querySelectorAll<HTMLVideoElement>('[data-autoplay-video]').forEach((vi
   const sync = () => {
     const playing = !video.paused;
     btn?.setAttribute('aria-pressed', String(!playing));
-    if (label) label.textContent = playing ? 'Pausar animação' : 'Reproduzir animação';
+    if (label) label.textContent = (playing ? btn?.dataset.pause : btn?.dataset.play) ?? '';
   };
   const tryPlay = () => {
     if (userPaused || !inView) return;

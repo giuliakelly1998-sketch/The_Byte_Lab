@@ -1,12 +1,18 @@
 ---
 /**
- * Abertura enxuta: marca + o projeto "no lab agora", tudo na primeira tela.
+ * Abertura enxuta: marca + o projeto "no lab agora", tudo na primeira tela,
+ * seguida do CODE QUEST (próximo lançamento).
  * O modelo anterior (Hero com a zeólita 3D + seção Lab Projects) continua em
  * Hero.astro / Projetos.astro e no arquivo thebytelab-modelo-completo.
  */
 import Wordmark from '../Wordmark.astro';
-import { site, social, projects, alsoInLab } from '../../config/site';
+import CodeQuest from './CodeQuest.astro';
+import { social, projects } from '../../config/site';
+import { getLang, t, projectPitch, mediaAlt } from '../../i18n';
+const lang = getLang(Astro.currentLocale);
+const T = t(lang);
 const p = projects.find((x) => x.featured) ?? projects[0];
+const pitch = (p && projectPitch[lang][p.id]) ?? p?.description;
 ---
 <section class="now" id="topo" aria-labelledby="hero-title">
   <div class="now__glow" aria-hidden="true"></div>
@@ -14,50 +20,39 @@ const p = projects.find((x) => x.featured) ?? projects[0];
     <div class="now__brand hero-in" style="--d:.05s">
       <div class="now__mark"><Wordmark lab label="THE BYTE LAB" /></div>
       <h1 id="hero-title" class="now__title"><span class="sr-only">THE BYTE LAB — </span><span lang="en">Where <em>Code</em> Meets Science.</span></h1>
-      <p class="now__intro">Ciência, tecnologia, programação e cultura digital — e as ferramentas que a gente constrói no caminho.</p>
+      <p class="now__intro">{T.heroIntro}</p>
       <div class="now__ctas">
-        <a href="#editorias" class="btn">Explorar editorias <span class="btn__arrow" aria-hidden="true">↘</span></a>
-        <a href={social.instagram.href} class="btn" target="_blank" rel="noopener noreferrer">Seguir {social.instagram.handle}<span class="sr-only"> no Instagram (abre em nova aba)</span> <span class="btn__arrow" aria-hidden="true">↗</span></a>
+        <a href="#editorias" class="btn">{T.heroExplore} <span class="btn__arrow" aria-hidden="true">↘</span></a>
+        <a href={social.instagram.href} class="btn" target="_blank" rel="noopener noreferrer">{T.follow} {social.instagram.handle}<span class="sr-only"> {T.onInstagram} {T.newTab}</span> <span class="btn__arrow" aria-hidden="true">↗</span></a>
       </div>
     </div>
 
     {p && (
       <article class="now__card hero-in" id="projetos" aria-labelledby="now-title" style="--d:.2s">
-        <p class="now__kicker"><span class="now__pulse" aria-hidden="true"></span>No lab agora</p>
+        <p class="now__kicker"><span class="now__pulse" aria-hidden="true"></span>{T.nowKicker}</p>
         <div class="now__media">
           {p.media?.type === 'video' ? (
             <>
-              <video src={p.media.src} poster={p.media.poster} muted playsinline loop preload="none" disablepictureinpicture data-autoplay-video aria-label={p.media.alt} width="1600" height="1100"></video>
-              <button class="now__vtoggle" type="button" data-video-toggle aria-pressed="true" hidden><span class="now__vicon" aria-hidden="true"></span><span class="sr-only" data-video-label>Reproduzir animação</span></button>
+              <video src={p.media.src} poster={p.media.poster} muted playsinline loop preload="none" disablepictureinpicture data-autoplay-video aria-label={mediaAlt[lang].video} width="1600" height="1100"></video>
+              <button class="now__vtoggle" type="button" data-video-toggle aria-pressed="true" data-play={T.playAnim} data-pause={T.pauseAnim} hidden><span class="now__vicon" aria-hidden="true"></span><span class="sr-only" data-video-label>{T.playAnim}</span></button>
             </>
           ) : p.media?.type === 'image' ? (
             <img src={p.media.src} alt={p.media.alt} />
           ) : null}
-          {p.media?.caption && <span class="now__caption">{p.media.caption}</span>}
+          {p.media?.caption && <span class="now__caption">{mediaAlt[lang].caption}</span>}
         </div>
         <div class="now__body">
           <h2 id="now-title" class="now__name">{p.name}<span aria-hidden="true">_</span></h2>
-          <p class="now__desc">{p.pitch ?? p.description}</p>
-          {p.technologies.length > 0 && <p class="now__tech">{p.technologies.filter((t) => t !== 'Vite').join(' · ')}</p>}
+          <p class="now__desc">{pitch}</p>
+          {p.technologies.length > 0 && <p class="now__tech">{p.technologies.filter((x) => x !== 'Vite').join(' · ')}</p>}
           {p.href && (
-            <a class="btn btn--primary now__cta" href={p.href} target="_blank" rel="noopener noreferrer">Abrir {p.name}<span class="sr-only"> (abre em nova aba)</span> <span class="btn__arrow" aria-hidden="true">↗</span></a>
+            <a class="btn btn--primary now__cta" href={p.href} target="_blank" rel="noopener noreferrer">{T.openProject} {p.name}<span class="sr-only"> {T.newTab}</span> <span class="btn__arrow" aria-hidden="true">↗</span></a>
           )}
         </div>
       </article>
     )}
   </div>
-  {alsoInLab.length > 0 && (
-    <div class="wrap">
-      {alsoInLab.map((x) => (
-        <p class="now__more">
-          <span class="now__more-label">Também no lab</span>
-          {x.href ? <a href={x.href} target="_blank" rel="noopener noreferrer"><strong>{x.name}</strong></a> : <strong>{x.name}</strong>}
-          <span>{x.description}</span>
-          <span class="now__soon">{x.status}</span>
-        </p>
-      ))}
-    </div>
-  )}
+  <CodeQuest />
 </section>
 
 <style is:global>

@@ -1,19 +1,21 @@
 ---
 import SmartLink from '../SmartLink.astro';
 import { social, newsletter } from '../../config/site';
+import { getLang, t } from '../../i18n';
+const lang = getLang(Astro.currentLocale);
+const T = t(lang);
 const channels = [
   { key: 'instagram', code: 'IG', ...social.instagram, accent: 'pink' },
-  { key: 'youtube', code: 'YT', ...social.youtube, accent: 'nebula' },
+  { key: 'youtube', code: 'YT', ...social.youtube, handle: social.youtube.href ? social.youtube.handle : T.ytSoon, accent: 'nebula' },
   { key: 'github', code: 'GH', ...social.github, accent: 'acid' },
-  { key: 'contact', code: '@', ...social.contact, accent: 'cyan' },
-] as const;
+  { key: 'contact', code: '@', ...social.contact, label: T.contact, accent: 'cyan' },
+];
 ---
 <section class="cx sec" id="conecte-se" aria-labelledby="cx-title">
   <div class="wrap">
     <header class="sec-head" data-reveal>
-      <span class="sec-head__num">06 / Canais</span>
-      <h2 id="cx-title" class="sec-head__title">Conecte-se</h2>
-      <p class="sec-head__lede">Os canais oficiais do THE BYTE LAB.</p>
+      <h2 id="cx-title" class="sec-head__title">{T.cxTitle}</h2>
+      <p class="sec-head__lede">{T.cxLede}</p>
     </header>
 
     <ul class="cx__list">
@@ -27,7 +29,7 @@ const channels = [
             <Fragment slot="pending">
               <span class="cx__code mono" aria-hidden="true">{c.code}</span>
               <span class="cx__label">{c.label}</span>
-              <span class="cx__handle mono">Em breve <span class="sr-only">— ainda sem endereço oficial</span></span>
+              <span class="cx__handle mono">{T.soon} <span class="sr-only">— {T.noAddress}</span></span>
               <span class="cx__arrow" aria-hidden="true">···</span>
             </Fragment>
           </SmartLink>
@@ -39,12 +41,12 @@ const channels = [
       <div>
         <p class="kicker">Newsletter</p>
         <h3 class="nl__title">{newsletter.title}</h3>
-        <p class="nl__desc">{newsletter.description}</p>
+        <p class="nl__desc">{T.nlDesc}</p>
       </div>
       {newsletter.enabled && newsletter.href ? (
-        <a class="btn btn--primary" href={newsletter.href} target="_blank" rel="noopener noreferrer">Inscrever-se <span class="btn__arrow" aria-hidden="true">↗</span></a>
+        <a class="btn btn--primary" href={newsletter.href} target="_blank" rel="noopener noreferrer">{T.subscribe} <span class="btn__arrow" aria-hidden="true">↗</span></a>
       ) : (
-        <p class="nl__soon mono">Inscrições ainda não abertas</p>
+        <p class="nl__soon mono">{T.nlSoon}</p>
       )}
     </div>
   </div>

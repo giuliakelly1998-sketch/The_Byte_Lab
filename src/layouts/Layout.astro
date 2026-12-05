@@ -6,6 +6,9 @@ import '../styles/global.css';
 import groteskUrl from '@fontsource-variable/space-grotesk/files/space-grotesk-latin-wght-normal.woff2?url';
 import interUrl from '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url';
 import { site, social } from '../config/site';
+import { getLang, t, LANGS, LANG_META } from '../i18n';
+const lang = getLang(Astro.currentLocale);
+const T = t(lang);
 
 interface Props {
   title?: string;
@@ -13,7 +16,7 @@ interface Props {
   /** Força noindex (ex.: 404). */
   noindex?: boolean;
 }
-const { title = site.seo.title, description = site.seo.description, noindex = false } = Astro.props;
+const { title = T.seoTitle, description = T.seoDesc, noindex = false } = Astro.props;
 
 // Domínio definitivo vem de SITE_URL ou site.url (ver astro.config.mjs).
 // Sem domínio: nada de URLs absolutas inventadas e o site não é indexado.
@@ -29,12 +32,12 @@ const jsonLd = {
   ...(base ? { url: base.href, logo: new URL('/icon-512.png', base).href } : {}),
   slogan: site.tagline,
   ...(social.contact.href?.startsWith('mailto:') ? { email: social.contact.href.slice(7) } : {}),
-  description: site.intro,
+  description: T.seoDesc,
   sameAs: Object.values(social).map((s) => s.href).filter((h): h is string => !!h && h.startsWith('https://')),
 };
 ---
 <!doctype html>
-<html lang={site.lang}>
+<html lang={LANG_META[lang].html}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -54,7 +57,10 @@ const jsonLd = {
     <link rel="manifest" href="/site.webmanifest" />
 
     <meta property="og:type" content="website" />
-    <meta property="og:locale" content={site.locale} />
+    <meta property="og:locale" content={LANG_META[lang].og} />
+    {LANGS.filter((l) => l !== lang).map((l) => <meta property="og:locale:alternate" content={LANG_META[l].og} />)}
+    {base && LANGS.map((l) => <link rel="alternate" hreflang={LANG_META[l].html} href={new URL(LANG_META[l].path, base).href} />)}
+    {base && <link rel="alternate" hreflang="x-default" href={new URL("/", base).href} />}
     <meta property="og:site_name" content={site.name} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
@@ -78,7 +84,7 @@ const jsonLd = {
     <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
   </head>
   <body>
-    <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
+    <a class="skip-link" href="#conteudo">{T.skip}</a>
     <slot />
   </body>
 </html>

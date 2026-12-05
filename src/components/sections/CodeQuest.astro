@@ -1,0 +1,132 @@
+---
+/**
+ * CODE QUEST — próximo projeto do lab. A tela do jogo é uma ilustração em
+ * HTML/CSS (marcada como "prévia ilustrativa"). Quando o jogo estiver no ar,
+ * troque `href` em `codeQuest` abaixo pelo endereço público.
+ */
+import { social } from '../../config/site';
+import { getLang, t } from '../../i18n';
+const lang = getLang(Astro.currentLocale);
+const T = t(lang);
+const codeQuest = { href: null as string | null };
+const langs = ['Python', 'HTML', 'CSS', 'JavaScript'];
+const path = ['done', 'done', 'now', 'lock', 'lock'];
+---
+<div class="wrap">
+  <article class="cq" data-reveal aria-labelledby="cq-title">
+    <div class="cq__text">
+      <p class="cq__kicker mono"><span class="cq__blink" aria-hidden="true">▸</span>{T.cqKicker}</p>
+      <h2 id="cq-title" class="cq__name">CODE<span>QUEST</span></h2>
+      <p class="cq__title">{T.cqTitle}</p>
+      <p class="cq__desc">{T.cqDesc}</p>
+      <ul class="cq__langs" aria-label="Python, HTML, CSS, JavaScript">
+        {langs.map((l) => <li>{l}</li>)}
+      </ul>
+      <div class="cq__actions">
+        {codeQuest.href ? (
+          <a class="btn btn--primary" href={codeQuest.href} target="_blank" rel="noopener noreferrer">{T.openProject} CODE QUEST<span class="sr-only"> {T.newTab}</span> <span class="btn__arrow" aria-hidden="true">↗</span></a>
+        ) : (
+          <>
+            <span class="cq__status mono">{T.cqStatus}</span>
+            <a class="cq__follow" href={social.instagram.href} target="_blank" rel="noopener noreferrer">{T.cqCta} <span aria-hidden="true">↗</span><span class="sr-only"> {T.newTab}</span></a>
+          </>
+        )}
+      </div>
+    </div>
+
+    <figure class="cq__stage" aria-label={T.cqPreview}>
+      <div class="cq__screen" aria-hidden="true">
+        <div class="cq__hud">
+          <span class="cq__hearts"><i></i><i></i><i class="is-empty"></i></span>
+          <span class="cq__xp"><b style="width:38%"></b></span>
+          <span class="cq__coins"><i></i>120</span>
+        </div>
+        <ol class="cq__path">
+          {path.map((s) => <li class={`is-${s}`}></li>)}
+        </ol>
+        <p class="cq__meta mono">{T.cqWorld} · {T.cqLesson}</p>
+        <p class="cq__q">{T.cqQuestion}</p>
+        <pre class="cq__code"><span class="k">print</span>(<span class="s">"Olá, mundo!"</span>)</pre>
+        <div class="cq__opts">
+          <span class="is-picked">{T.cqAnswer}</span>
+          <span>print</span>
+          <span>"Olá"</span>
+          <span>Error</span>
+        </div>
+        <span class="cq__check">{T.cqCheck}</span>
+      </div>
+      <figcaption class="cq__cap mono">{T.cqPreview}</figcaption>
+    </figure>
+  </article>
+</div>
+
+<style>
+  .cq {
+    --q: var(--acid);
+    position: relative; margin-top: clamp(1.5rem, 4vw, 2.5rem);
+    display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.5rem;
+    padding: clamp(1.25rem, 3vw, 2rem); overflow: hidden; isolation: isolate;
+    border: 1px solid rgb(213 255 0 / .28);
+    background:
+      linear-gradient(rgb(213 255 0 / .05) 1px, transparent 1px) 0 0 / 22px 22px,
+      linear-gradient(90deg, rgb(213 255 0 / .05) 1px, transparent 1px) 0 0 / 22px 22px,
+      radial-gradient(ellipse 60% 80% at 85% 50%, rgb(122 40 255 / .28), transparent 70%),
+      #0d0b14;
+  }
+  .cq__text { display: grid; gap: .7rem; align-content: center; justify-items: start; }
+  .cq__kicker { display: inline-flex; gap: .5rem; align-items: center; color: var(--q); font-size: .72rem; }
+  .cq__blink { animation: cqBlink 1.2s steps(1) infinite; }
+  @keyframes cqBlink { 50% { opacity: 0; } }
+  .cq__name { margin: 0; font-family: var(--f-mono); font-weight: 800; font-size: clamp(2rem, 5vw, 3.2rem); letter-spacing: -.04em; line-height: .95; color: var(--ice); text-shadow: 3px 3px 0 rgb(122 40 255 / .9); }
+  .cq__name span { color: var(--q); margin-left: .25em; }
+  .cq__title { margin: 0; font-family: var(--f-display); font-weight: 700; font-size: clamp(1.2rem, 1rem + .8vw, 1.6rem); letter-spacing: -.02em; }
+  .cq__desc { margin: 0; color: var(--ice-70); max-width: 48ch; }
+  .cq__langs { list-style: none; margin: .2rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: .4rem; }
+  .cq__langs li { font-family: var(--f-mono); font-size: .7rem; padding: .3em .6em; border: 1px solid rgb(213 255 0 / .35); color: var(--q); }
+  .cq__actions { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1.25rem; margin-top: .5rem; }
+  .cq__status { font-size: .72rem; color: var(--void); background: var(--q); padding: .45em .75em; font-weight: 700; }
+  .cq__follow { color: var(--ice); font-size: .92rem; text-decoration: underline; text-decoration-color: rgb(213 255 0 / .5); text-underline-offset: 4px; }
+  .cq__follow:hover { color: var(--q); }
+
+  .cq__stage { margin: 0; display: grid; justify-items: center; gap: .5rem; }
+  .cq__screen {
+    width: min(100%, 380px); display: grid; gap: .7rem; padding: 1rem;
+    background: #120f1f; border: 2px solid #2a2340; border-radius: 18px;
+    box-shadow: 0 0 0 6px #0b0914, 0 0 0 7px #2a2340, 0 30px 60px -25px rgb(122 40 255 / .8);
+    transform: rotate(-2deg); transition: transform .6s var(--ease);
+  }
+  .cq:hover .cq__screen { transform: rotate(0) translateY(-4px); }
+  .cq__hud { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: .7rem; }
+  .cq__hearts { display: flex; gap: 4px; }
+  .cq__hearts i { width: 14px; height: 13px; background: var(--pink); clip-path: polygon(50% 100%, 0 40%, 0 15%, 15% 0, 35% 0, 50% 18%, 65% 0, 85% 0, 100% 15%, 100% 40%); }
+  .cq__hearts i.is-empty { background: #3a3250; }
+  .cq__xp { height: 10px; background: #2a2340; border-radius: 99px; overflow: hidden; }
+  .cq__xp b { display: block; height: 100%; background: linear-gradient(90deg, var(--q), var(--cyan)); border-radius: inherit; }
+  .cq__coins { display: inline-flex; align-items: center; gap: 5px; font-family: var(--f-mono); font-size: .75rem; font-weight: 700; color: #ffd23f; }
+  .cq__coins i { width: 13px; height: 13px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #fff3b0, #ffd23f 45%, #c99400); }
+  .cq__path { list-style: none; margin: .2rem 0; padding: 0; display: flex; align-items: center; justify-content: space-between; position: relative; }
+  .cq__path::before { content: ''; position: absolute; left: 10px; right: 10px; top: 50%; border-top: 2px dashed #3a3250; }
+  .cq__path li { position: relative; width: 22px; height: 22px; border-radius: 50%; background: #2a2340; border: 2px solid #3a3250; }
+  .cq__path .is-done { background: var(--q); border-color: var(--q); }
+  .cq__path .is-done::after { content: ''; position: absolute; left: 6px; top: 3px; width: 5px; height: 9px; border: solid var(--void); border-width: 0 2px 2px 0; transform: rotate(45deg); }
+  .cq__path .is-now { width: 28px; height: 28px; background: var(--byte); border-color: #c9a8ff; box-shadow: 0 0 0 4px rgb(122 40 255 / .35); animation: cqPulse 2s var(--ease) infinite; }
+  @keyframes cqPulse { 50% { box-shadow: 0 0 0 9px rgb(122 40 255 / 0); } }
+  .cq__meta { margin: 0; font-size: .66rem; color: var(--ice-50); }
+  .cq__q { margin: 0; font-weight: 600; font-size: .95rem; }
+  .cq__code { margin: 0; padding: .7rem .8rem; background: #0b0914; border: 1px solid #2a2340; border-radius: 8px; font-family: var(--f-mono); font-size: .85rem; color: var(--ice); white-space: pre; overflow: hidden; }
+  .cq__code .k { color: #c084ff; }
+  .cq__code .s { color: var(--cyan); }
+  .cq__opts { display: grid; grid-template-columns: 1fr 1fr; gap: .45rem; }
+  .cq__opts span { padding: .5rem .55rem; border: 2px solid #2a2340; border-bottom-width: 4px; border-radius: 10px; font-family: var(--f-mono); font-size: .75rem; text-align: center; color: var(--ice-70); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .cq__opts .is-picked { border-color: var(--q); color: var(--q); background: rgb(213 255 0 / .08); }
+  .cq__check { display: block; text-align: center; padding: .65rem; border-radius: 12px; background: var(--q); color: var(--void); font-family: var(--f-display); font-weight: 700; letter-spacing: .02em; box-shadow: 0 4px 0 #8fa800; }
+  .cq__cap { font-size: .66rem; color: var(--ice-50); }
+
+  @media (min-width: 860px) {
+    .cq { grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: 2.5rem; align-items: center; padding: 2.25rem 2.5rem; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .cq__blink, .cq__path .is-now { animation: none; }
+    .cq__screen { transform: none; }
+  }
+</style>

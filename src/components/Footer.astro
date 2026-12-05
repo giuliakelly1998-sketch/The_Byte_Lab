@@ -1,38 +1,42 @@
 ---
 import Wordmark from './Wordmark.astro';
 import { site, nav, social } from '../config/site';
-const socials = Object.values(social);
+import { getLang, t } from '../i18n';
+const lang = getLang(Astro.currentLocale);
+const T = t(lang);
+const label = (id: string) => (T.nav as Record<string, string>)[id] ?? id;
+const socials = [
+  { ...social.instagram }, { ...social.youtube }, { ...social.github }, { ...social.contact, label: T.contact },
+];
 ---
 <footer class="ft" aria-labelledby="ft-title">
   <div class="wrap">
-    <h2 id="ft-title" class="sr-only">Rodapé</h2>
+    <h2 id="ft-title" class="sr-only">{T.footer}</h2>
     <div class="ft__mark"><Wordmark lab /></div>
     <div class="ft__grid">
-      <p class="ft__claim"><span lang="en" class="ft__tag">{site.tagline}</span><br /><span>{site.shortClaim}</span></p>
-      <nav aria-label="Seções do site">
-        <p class="mono ft__h">Navegação</p>
+      <p class="ft__claim"><span lang="en" class="ft__tag">{site.tagline}</span></p>
+      <nav aria-label={T.footerNav}>
+        <p class="mono ft__h">{T.footerNav}</p>
         <ul>
-          <li><a href="#topo">Início</a></li>
-          {nav.map((n) => <li><a href={`#${n.id}`}>{n.label}</a></li>)}
+          <li><a href="#topo">{T.home}</a></li>
+          {nav.map((n) => <li><a href={`#${n.id}`}>{label(n.id)}</a></li>)}
         </ul>
       </nav>
       <div>
-        <p class="mono ft__h">Canais</p>
+        <p class="mono ft__h">{T.footerChannels}</p>
         <ul>
           {socials.map((s) => (
             <li>{s.href
-              ? <a href={s.href} target={s.href.startsWith('http') ? '_blank' : undefined} rel="noopener noreferrer">{s.label}{s.href.startsWith('http') && <span class="sr-only"> (abre em nova aba)</span>}</a>
-              : <span class="ft__soon">{s.label} <small>(em breve)</small></span>}</li>
+              ? <a href={s.href} target={s.href.startsWith('http') ? '_blank' : undefined} rel="noopener noreferrer">{s.label}{s.href.startsWith('http') && <span class="sr-only"> {T.newTab}</span>}</a>
+              : <span class="ft__soon">{s.label} <small>{T.soonSmall}</small></span>}</li>
           ))}
         </ul>
       </div>
     </div>
     <div class="ft__base mono">
-      <span>© {site.copyrightYear} {site.name}. Todos os direitos reservados.</span>
-      {site.privacyPolicy
-        ? <a href={site.privacyPolicy}>Política de privacidade</a>
-        : <span>Este site não coleta dados pessoais nem usa cookies.</span>}
-      <a href="#topo">Voltar ao topo ↑</a>
+      <span>© {site.copyrightYear} {site.name}. {T.rights}</span>
+      {site.privacyPolicy ? <a href={site.privacyPolicy}>Privacy</a> : <span>{T.privacy}</span>}
+      <a href="#topo">{T.backTop}</a>
     </div>
   </div>
 </footer>

@@ -12,4 +12,5 @@ export default defineConfig({
   site: siteUrl || undefined,
   build: { inlineStylesheets: 'auto' },
   compressHTML: true,
+  i18n: { defaultLocale: 'pt', locales: ['pt', 'en', 'es'], routing: { prefixDefaultLocale: false } },
 });

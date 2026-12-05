@@ -79,8 +79,7 @@ button { font: inherit; color: inherit; }
 .sec-head__title { font-size: clamp(2rem, 5.5vw, 4.2rem); text-transform: uppercase; letter-spacing: -.045em; }
 .sec-head__lede { color: var(--ice-70); max-width: 52ch; }
 @media (min-width: 900px) {
-  .sec-head { grid-template-columns: 6rem 1fr minmax(0, 28rem); }
-  .sec-head__num { grid-row: auto; }
+  .sec-head { grid-template-columns: 1fr minmax(0, 28rem); }
   .sec-head__lede { justify-self: end; }
 }
 

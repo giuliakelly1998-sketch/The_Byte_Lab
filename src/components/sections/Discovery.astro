@@ -9,14 +9,16 @@ const rest = items.filter((d) => d !== featured);
 const usedEds = editorias.filter((e) => items.some((d) => d.editoria === e.id));
 const hasDemo = items.some((d) => d.demo);
 const isDev = import.meta.env.DEV;
+import { getLang, t, themeText } from '../../i18n';
+const lang = getLang(Astro.currentLocale);
+const T = t(lang);
 ---
 <section class="disc sec" id="discovery" aria-labelledby="disc-title">
   <div class="disc__bg" aria-hidden="true"></div>
   <div class="wrap">
     <header class="sec-head" data-reveal>
-      <span class="sec-head__num">03 / Discovery</span>
       <h2 id="disc-title" class="sec-head__title">Byte <span class="disc__ital">Discovery</span></h2>
-      <p class="sec-head__lede">Materiais aprofundados: quando um post não basta, a conversa continua aqui.</p>
+      <p class="sec-head__lede">{T.discLede}</p>
     </header>
 
     {hasDemo && (
@@ -27,8 +29,8 @@ const isDev = import.meta.env.DEV;
     )}
 
     {usedEds.length > 1 && (
-      <div class="filters disc__filters" role="group" aria-label="Filtrar conteúdos por editoria" data-filter-group="discovery" data-reveal>
-        <button class="filter" type="button" aria-pressed="true" data-filter="all">Todos</button>
+      <div class="filters disc__filters" role="group" aria-label={T.filterBy} data-filter-group="discovery" data-reveal>
+        <button class="filter" type="button" aria-pressed="true" data-filter="all">{T.all}</button>
         {usedEds.map((e) => (
           <button class="filter" type="button" aria-pressed="false" data-filter={e.id} data-accent={e.accent}><span class="dot"></span>Byte {e.name}</button>
         ))}
@@ -38,22 +40,21 @@ const isDev = import.meta.env.DEV;
     {items.length === 0 && (
       <div class="disc-empty" data-reveal>
         <div class="disc-empty__body">
-          <p class="disc-empty__kicker mono"><span class="disc-empty__pulse" aria-hidden="true"></span>Chegando em breve</p>
-          <p class="disc-empty__title">Conteúdos aprofundados a caminho.</p>
-          <p class="disc-empty__text">Guias, análises e explicações que vão além do post. Estes são os primeiros temas da fila:</p>
+          <p class="disc-empty__kicker mono"><span class="disc-empty__pulse" aria-hidden="true"></span>{T.discKicker}</p>
+          <p class="disc-empty__title">{T.discTitle}</p>
+          <p class="disc-empty__text">{T.discText}</p>
         </div>
-        <ol class="disc-empty__themes" aria-label="Primeiros temas">
+        <ul class="disc-empty__themes" aria-label={T.firstThemes}>
           {discoveryThemes.map((t, i) => {
             const ed = editoriaById(t.editoria);
             return (
               <li data-accent={ed.accent}>
-                <span class="disc-empty__n mono">0{i + 1}</span>
-                <span class="disc-empty__label">{t.label}</span>
+                <span class="disc-empty__label">{themeText[lang][i] ?? t.label}</span>
                 <span class="disc-empty__ed mono">Byte {ed.name}</span>
               </li>
             );
           })}
-        </ol>
+        </ul>
       </div>
     )}
 
@@ -81,11 +82,11 @@ const isDev = import.meta.env.DEV;
               <p class="card__sum">{d.summary}</p>
               <div class="card__foot">
                 <span class="mono card__meta">
-                  Byte {ed.name}{d.readingMinutes ? ` · ${d.readingMinutes} min de leitura` : ''}
+                  Byte {ed.name}{d.readingMinutes ? ` · ${d.readingMinutes} ${T.discMinutes}` : ''}
                 </span>
                 <SmartLink href={d.href} class="card__link">
-                  Ler conteúdo <span aria-hidden="true">→</span>
-                  <Fragment slot="pending">Publicação em breve</Fragment>
+                  {T.discRead} <span aria-hidden="true">→</span>
+                  <Fragment slot="pending">{T.pubSoon}</Fragment>
                 </SmartLink>
               </div>
             </div>
@@ -117,8 +118,8 @@ const isDev = import.meta.env.DEV;
   .disc-empty__title { font-family: var(--f-display); font-weight: 700; font-size: clamp(1.4rem, 1rem + 1.6vw, 2.2rem); line-height: 1.05; letter-spacing: -.035em; text-wrap: balance; }
   .disc-empty__text { color: var(--ice-70); font-size: .95rem; max-width: 44ch; }
   .disc-empty__themes { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); border-top: 1px solid var(--line); }
-  .disc-empty__themes li { display: grid; grid-template-columns: 2rem minmax(0, 1fr) auto; align-items: center; gap: .75rem; padding: .7rem .25rem; border-bottom: 1px solid var(--line); }
-  .disc-empty__n { color: var(--ice-50); font-size: .7rem; }
+  .disc-empty__themes li { display: grid; grid-template-columns: 8px minmax(0, 1fr) auto; align-items: center; gap: .75rem; padding: .7rem .25rem; border-bottom: 1px solid var(--line); }
+  .disc-empty__themes li::before { content: ''; width: 8px; height: 8px; background: var(--accent); }
   .disc-empty__label { font-weight: 600; font-size: .95rem; }
   .disc-empty__ed { color: var(--accent-text); font-size: .66rem; white-space: nowrap; }
   @media (min-width: 900px) {
