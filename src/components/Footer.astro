@@ -23,7 +23,7 @@ const label = (id: string) => (T.nav as Record<string, string>)[id] ?? id;
     </div>
     <div class="ft__base mono">
       <span>© {site.copyrightYear} {site.name}. {T.rights}</span>
-      {site.privacyPolicy ? <a href={site.privacyPolicy}>Privacy</a> : <span>{T.privacy}</span>}
+      {site.privacyPolicy && <a href={site.privacyPolicy}>Privacy</a>}
       <a href="#topo">{T.backTop}</a>
     </div>
   </div>
