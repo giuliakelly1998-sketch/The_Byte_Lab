@@ -266,7 +266,20 @@ export interface Post {
  *   image: '/images/posts/ceu-azul.webp', visual: 'science',
  *   href: 'https://www.instagram.com/p/CODIGO/', demo: false },
  */
-export const posts: Post[] = [];
+/*
+ * COMO LIGAR UM POST A UMA EDITORIA
+ * 1. No Instagram, abra o post › ⋯ › Copiar link.
+ * 2. Adicione um item NO TOPO da lista abaixo (o primeiro = o mais recente).
+ * 3. Em `editoria`, use: 'breaking' | 'science' | 'code' | 'data' | 'culture'.
+ * O cartão da editoria passa a mostrar "Novo post" com o título e o botão
+ * "Ver último post", que abre direto esse post. Sem post, ele abre o perfil.
+ */
+export const posts: Post[] = [
+  { id: 'por-que-bug', editoria: 'code', title: 'Por que um erro no código se chama bug?',
+    image: '/images/posts/por-que-bug.webp', visual: 'code', href: 'https://www.instagram.com/p/Dg0daBSFcoj/', demo: false },
+  // { id: 'python-listas', editoria: 'code', title: 'Python em 5 minutos: listas e loops',
+  //   image: null, visual: 'code', href: 'https://www.instagram.com/p/COLE-O-CODIGO/', demo: false },
+];
 
 /* ---------------- DESTAQUES DO INSTAGRAM ----------------
  * Espelham as capas dos destaques do perfil. `href` opcional: link do destaque

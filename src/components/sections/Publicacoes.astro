@@ -6,9 +6,8 @@ import { getLang, t, highlightCaption } from '../../i18n';
 const lang = getLang(Astro.currentLocale);
 const T = t(lang);
 const posts = allPosts.filter(isPublic);
-const usedEds = editorias.filter((e) => posts.some((p) => p.editoria === e.id));
-const hasDemo = posts.some((p) => p.demo);
 const fmtIcon = ['reel', 'carousel', 'story'];
+const latest = posts.slice(0, 3);
 ---
 <section class="pubs sec" id="publicacoes" aria-labelledby="pubs-title">
   <div class="wrap">
@@ -17,7 +16,6 @@ const fmtIcon = ['reel', 'carousel', 'story'];
       <p class="sec-head__lede">{T.feedLede}</p>
     </header>
 
-    {posts.length === 0 ? (
       <div class="ig" data-reveal>
         <div class="ig__profile">
           <div class="ig__top">
@@ -40,94 +38,59 @@ const fmtIcon = ['reel', 'carousel', 'story'];
             })}
           </ul>
         </div>
-        <ul class="ig__formats">
-          {T.feedFormats.map(([name, desc], i) => (
-            <li class={`ig__fmt ig__fmt--${fmtIcon[i]}`}>
-              <span class="ig__ficon" aria-hidden="true"></span>
-              <span><strong>{name}</strong><span>{desc}</span></span>
-            </li>
-          ))}
-        </ul>
+        {latest.length === 0 ? (
+          <ul class="ig__formats">
+            {T.feedFormats.map(([name, desc], i) => (
+              <li class={`ig__fmt ig__fmt--${fmtIcon[i]}`}>
+                <span class="ig__ficon" aria-hidden="true"></span>
+                <span><strong>{name}</strong><span>{desc}</span></span>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <div class="feed">
+            <p class="feed__h mono">{T.feedLatest}</p>
+            <ul class="feed__grid">
+              {latest.map((p) => {
+                const ed = editoriaById(p.editoria);
+                const inner = (
+                  <>
+                    <span class="feed__img">
+                      {p.image ? <img src={p.image} alt={p.title} loading="lazy" decoding="async" width="600" height="750" /> : <Visual kind={p.visual} accent={ed.accent} seed={p.id} ratio="square" />}
+                    </span>
+                    <span class="feed__bar">
+                      <span class="feed__ed mono"><span class="dot" aria-hidden="true"></span>Byte {ed.name}</span>
+                      {p.href && <span class="feed__go mono">{T.openPost} <span aria-hidden="true">↗</span></span>}
+                    </span>
+                    {!p.image && <span class="feed__title">{p.title}</span>}
+                    {p.href && <span class="sr-only"> {T.newTab}</span>}
+                  </>
+                );
+                return (
+                  <li data-accent={ed.accent}>
+                    {p.href ? <a class="feed__card" href={p.href} target="_blank" rel="noopener noreferrer">{inner}</a> : <div class="feed__card">{inner}</div>}
+                  </li>
+                );
+              })}
+              {latest.length < 3 && (
+                <li>
+                  <a class="feed__more" href={social.instagram.href} target="_blank" rel="noopener noreferrer">
+                    <span class="feed__more-ico" aria-hidden="true">+</span>
+                    <span>{T.feedMore}</span>
+                    <span class="mono">{social.instagram.handle} ↗</span>
+                    <span class="sr-only"> {T.newTab}</span>
+                  </a>
+                </li>
+              )}
+            </ul>
+          </div>
+        )}
       </div>
-    ) : (
-      <>
-    <div class="pubs__bar" data-reveal>
-      <div class="filters" role="group" aria-label={T.filterBy} data-filter-group="posts">
-        <button class="filter" type="button" aria-pressed="true" data-filter="all">{T.all}</button>
-        {usedEds.map((e) => (
-          <button class="filter" type="button" aria-pressed="false" data-filter={e.id} data-accent={e.accent}><span class="dot"></span>{e.name}</button>
-        ))}
-      </div>
-      {hasDemo && (
-        <p class="pubs__note"><span class="tag tag--demo">Exemplo</span> Modo de desenvolvimento: itens de exemplo visíveis apenas localmente.</p>
-      )}
-    </div>
-
-    <p class="sr-only" aria-live="polite" data-filter-status="posts"></p>
-
-    <ul class="pubs__grid" data-filter-list="posts">
-      {posts.map((p, i) => {
-        const ed = editoriaById(p.editoria);
-        const inner = (
-          <>
-            <div class="post__img">
-              {p.image ? <img src={p.image} alt="" loading="lazy" decoding="async" width="600" height="600" /> : <Visual kind={p.visual} accent={ed.accent} seed={p.id} ratio="square" />}
-            </div>
-            <div class="post__overlay">
-              <span class="post__ed"><span>Byte</span> {ed.name}</span>
-              <span class="post__title">{p.title}</span>
-            </div>
-            <div class="post__meta">
-              {p.demo && <span class="tag tag--demo">Exemplo</span>}
-              <span class="post__go mono">{p.href ? <>{T.openPost} <span aria-hidden="true">↗</span></> : ''}</span>
-            </div>
-          </>
-        );
-        return (
-          <li class="post" data-accent={ed.accent} data-cat={p.editoria} data-reveal style={`--d:${(i % 3) * 0.06}s`}>
-            {p.href ? (
-              <a class="post__card" href={p.href} target="_blank" rel="noopener noreferrer">{inner}</a>
-            ) : (
-              <div class="post__card is-pending">{inner}</div>
-            )}
-          </li>
-        );
-      })}
-    </ul>
-    <p class="pubs__empty is-hidden" data-filter-empty="posts">{T.noPosts}</p>
-      </>
-    )}
   </div>
 </section>
 
 <style>
   .pubs { background: linear-gradient(180deg, var(--void), var(--void-2)); border-top: 1px solid var(--line); }
-  .pubs__bar { display: grid; gap: 1rem; margin-bottom: 2rem; }
-  .pubs__note { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; font-size: .88rem; color: var(--ice-70); }
-  .pubs__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; }
-  .post__card { position: relative; display: block; aspect-ratio: 4 / 5; overflow: hidden; text-decoration: none; background: var(--void-2); border: 1px solid var(--line); }
-  .post__img { position: absolute; inset: 0; }
-  .post__img img { width: 100%; height: 100%; object-fit: cover; }
-  .post__img :global(svg), .post__img img { transition: transform .9s var(--ease), filter .5s; }
-  .post__overlay { position: absolute; inset: 0; display: flex; flex-direction: column; gap: .5rem; padding: .8rem; background: linear-gradient(180deg, rgb(11 9 20 / .85) 0%, rgb(11 9 20 / .25) 55%, rgb(11 9 20 / .7)); }
-  .post__ed { font-family: var(--f-display); font-weight: 700; text-transform: uppercase; font-size: clamp(1.05rem, .8rem + 1.4vw, 1.9rem); line-height: .9; letter-spacing: -.03em; color: var(--accent-text); }
-  .post__ed span { display: block; color: var(--ice); }
-  .post__title { font-weight: 600; font-size: clamp(.85rem, .78rem + .3vw, 1.05rem); line-height: 1.25; max-width: 16ch; }
-  .post__meta { position: absolute; left: .8rem; right: .8rem; bottom: .7rem; display: flex; flex-wrap: wrap; gap: .4rem; justify-content: space-between; align-items: center; }
-  .post__meta .tag { font-size: .7rem; }
-  .post__go { font-size: .7rem; color: var(--ice-70); }
-  .post__card.is-pending { cursor: default; }
-  a.post__card:hover .post__img :global(svg), a.post__card:hover .post__img img { transform: scale(1.06); }
-  a.post__card:hover { border-color: var(--accent); }
-  .pubs__empty { color: var(--ice-50); padding: 2rem 0; }
-
-  @media (min-width: 760px) {
-    .pubs__grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .75rem; }
-    .post__overlay { padding: 1.2rem; }
-    .post__meta { left: 1.2rem; right: 1.2rem; bottom: 1rem; }
-    .post__meta .tag, .post__go { font-size: .7rem; }
-  }
-  @media (min-width: 1500px) { .pubs__grid { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
 
   .ig { display: grid; gap: 1.25rem; }
   .ig__profile { border: 1px solid var(--line-strong); background: linear-gradient(160deg, rgb(255 66 200 / .08), transparent 40%), #100d1b; padding: clamp(1.25rem, 3vw, 2rem); display: grid; gap: 1rem; }
@@ -163,4 +126,24 @@ const fmtIcon = ['reel', 'carousel', 'story'];
     .ig { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); align-items: stretch; }
     .ig__formats { align-content: stretch; }
   }
+  .feed { display: grid; gap: .75rem; align-content: start; }
+  .feed__h { margin: 0; font-size: .7rem; letter-spacing: .14em; text-transform: uppercase; color: var(--ice-50); }
+  .feed__grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; }
+  .feed__card, .feed__more { position: relative; display: block; aspect-ratio: 4 / 5; overflow: hidden; text-decoration: none; color: var(--ice); border: 1px solid var(--line); background: var(--void-2); transition: border-color .3s; }
+  .feed__img { position: absolute; inset: 0; }
+  .feed__img img, .feed__img :global(svg) { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .8s var(--ease); }
+  a.feed__card:hover { border-color: var(--accent); }
+  a.feed__card:hover .feed__img img, a.feed__card:hover .feed__img :global(svg) { transform: scale(1.04); }
+  .feed__bar { position: absolute; left: 0; right: 0; bottom: 0; display: flex; justify-content: space-between; align-items: center; gap: .5rem; padding: .55rem .7rem; background: rgb(11 9 20 / .88); backdrop-filter: blur(6px); border-top: 1px solid var(--accent); font-size: .66rem; }
+  .feed__ed { display: inline-flex; align-items: center; gap: .4rem; color: var(--accent); text-transform: uppercase; letter-spacing: .06em; }
+  .feed__go { color: var(--ice-70); white-space: nowrap; }
+  .feed__ed { white-space: nowrap; }
+  @media (max-width: 479px) { .feed__go { display: none; } }
+  a.feed__card:hover .feed__go { color: var(--ice); }
+  .feed__title { position: absolute; left: .8rem; right: .8rem; top: .8rem; font-family: var(--f-display); font-weight: 700; font-size: 1.05rem; line-height: 1.15; }
+  .feed__more { display: grid; place-content: center; justify-items: center; gap: .5rem; text-align: center; padding: 1rem; border-style: dashed; color: var(--ice-70); font-size: .95rem; }
+  .feed__more .mono { font-size: .7rem; color: var(--pink); }
+  .feed__more-ico { width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; border: 1px solid var(--line-strong); font-size: 1.5rem; color: var(--ice); transition: transform .3s var(--ease), border-color .3s; }
+  .feed__more:hover { border-color: var(--pink); color: var(--ice); }
+  .feed__more:hover .feed__more-ico { transform: rotate(90deg); border-color: var(--pink); }
 </style>

@@ -33,7 +33,7 @@ const pitch = (p && projectPitch[lang][p.id]) ?? p?.description;
         <div class="now__media">
           {p.media?.type === 'video' ? (
             <>
-              <video src={p.media.src} poster={p.media.poster} muted playsinline loop preload="none" disablepictureinpicture data-autoplay-video aria-label={mediaAlt[lang].video} width="1600" height="1100"></video>
+              <video src={p.media.src} poster={p.media.poster} muted playsinline loop preload="none" disablepictureinpicture data-autoplay-video aria-label={mediaAlt[lang].video} width="1280" height="720"></video>
               <button class="now__vtoggle" type="button" data-video-toggle aria-pressed="true" data-play={T.playAnim} data-pause={T.pauseAnim} hidden><span class="now__vicon" aria-hidden="true"></span><span class="sr-only" data-video-label>{T.playAnim}</span></button>
             </>
           ) : p.media?.type === 'image' ? (
@@ -71,7 +71,7 @@ const pitch = (p && projectPitch[lang][p.id]) ?? p?.description;
 .now__kicker{display:flex;align-items:center;gap:.6rem;margin:0;padding:.8rem 1rem;border-bottom:1px solid var(--line);font-family:var(--f-mono);font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:var(--acid)}
 .now__pulse{width:.55rem;height:.55rem;border-radius:50%;background:var(--acid);box-shadow:0 0 0 0 #d5ff0099;animation:nowPulse 2.4s var(--ease) infinite}
 @keyframes nowPulse{70%{box-shadow:0 0 0 .6rem #d5ff0000}100%{box-shadow:0 0 0 0 #d5ff0000}}
-.now__media{position:relative;aspect-ratio:16/9;background:#0b0914;overflow:hidden}
+.now__media{position:relative;aspect-ratio:16/9;background:#10131e;overflow:hidden}
 .now__media video,.now__media img{display:block;width:100%;height:100%;object-fit:cover}
 .now__caption{position:absolute;left:.8rem;top:.7rem;font-family:var(--f-mono);font-size:.7rem;color:var(--ice-70)}
 .now__vtoggle{position:absolute;right:.5rem;bottom:.5rem;width:44px;height:44px;display:grid;place-items:center;color:var(--ice);background:#0b0914d1;border:1px solid var(--line-strong);cursor:pointer}

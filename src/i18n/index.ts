@@ -50,6 +50,8 @@ const dict = {
     edsTitle: 'Cinco universos.',
     edsLede: 'Uma publicação, cinco frequências. Escolha por onde entrar.',
     seeIg: 'Ver no Instagram',
+    seeLatest: 'Ver último post',
+    newPost: 'Novo post',
     seePosts: 'Ver publicações',
     access: 'Acessar',
 
@@ -64,6 +66,8 @@ const dict = {
     feedLede: 'O laboratório também acontece no Instagram: posts, reels e bastidores toda semana.',
     feedBio: 'Ciência, código e cultura digital. Informação além do óbvio.',
     feedFollow: 'Seguir no Instagram',
+    feedLatest: 'Últimos posts',
+    feedMore: 'Mais posts no perfil',
     feedHighlights: 'Destaques do perfil',
     feedFormats: [
       ['Reels', 'Ciência explicada em menos de um minuto.'],
@@ -145,6 +149,8 @@ const dict = {
     edsTitle: 'Five universes.',
     edsLede: 'One publication, five frequencies. Pick where to start.',
     seeIg: 'See on Instagram',
+    seeLatest: 'See latest post',
+    newPost: 'New post',
     seePosts: 'See posts',
     access: 'Open',
 
@@ -159,6 +165,8 @@ const dict = {
     feedLede: 'The lab also happens on Instagram: posts, reels and behind the scenes every week.',
     feedBio: 'Science, code and digital culture. Information beyond the obvious.',
     feedFollow: 'Follow on Instagram',
+    feedLatest: 'Latest posts',
+    feedMore: 'More posts on the profile',
     feedHighlights: 'Profile highlights',
     feedFormats: [
       ['Reels', 'Science explained in under a minute.'],
@@ -240,6 +248,8 @@ const dict = {
     edsTitle: 'Cinco universos.',
     edsLede: 'Una publicación, cinco frecuencias. Elige por dónde entrar.',
     seeIg: 'Ver en Instagram',
+    seeLatest: 'Ver último post',
+    newPost: 'Nuevo post',
     seePosts: 'Ver publicaciones',
     access: 'Abrir',
 
@@ -254,6 +264,8 @@ const dict = {
     feedLede: 'El laboratorio también sucede en Instagram: posts, reels y detrás de escena cada semana.',
     feedBio: 'Ciencia, código y cultura digital. Información más allá de lo obvio.',
     feedFollow: 'Seguir en Instagram',
+    feedLatest: 'Últimos posts',
+    feedMore: 'Más posts en el perfil',
     feedHighlights: 'Destacados del perfil',
     feedFormats: [
       ['Reels', 'Ciencia explicada en menos de un minuto.'],

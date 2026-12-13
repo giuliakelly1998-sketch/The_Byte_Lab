@@ -5,10 +5,15 @@ const hasPosts = (id: string) => posts.filter(isPublic).some((p) => p.editoria =
 import { getLang, t, editoriaText } from '../../i18n';
 const lang = getLang(Astro.currentLocale);
 const T = t(lang);
-const dest = (e: (typeof editorias)[number]) =>
-  e.href ? { href: e.href, ext: true, label: T.access }
+// Post mais recente da editoria (o primeiro da lista `posts` em site.ts).
+const latest = (id: string) => posts.filter(isPublic).find((p) => p.editoria === id && p.href);
+const dest = (e: (typeof editorias)[number]) => {
+  const p = latest(e.id);
+  return p ? { href: p.href!, ext: true, label: T.seeLatest, post: p.title }
+  : e.href ? { href: e.href, ext: true, label: T.access }
   : hasPosts(e.id) ? { href: '#publicacoes', ext: false, label: T.seePosts }
   : { href: social.instagram.href, ext: true, label: T.seeIg };
+};
 const icon = { breaking: 'bolt', science: 'flask', code: 'code', data: 'bars', culture: 'gamepad' } as const;
 ---
 <section class="eds sec" id="editorias" aria-labelledby="eds-title">
@@ -28,6 +33,7 @@ const icon = { breaking: 'bolt', science: 'flask', code: 'code', data: 'bars', c
               <span class="ed__body">
                 <span class="ed__name"><span class="ed__byte">Byte</span><span class="ed__word">{e.name}</span></span>
                 <span class="ed__desc">{editoriaText[lang][e.id].tagline}</span>
+                {'post' in d && d.post && <span class="ed__post"><span class="ed__new mono">{T.newPost}</span>{d.post}</span>}
                 <span class="ed__go mono">{d.label}<span class="ed__arrow" aria-hidden="true">{d.ext ? '↗' : '→'}</span>{d.ext && <span class="sr-only"> {T.newTab}</span>}</span>
               </span>
             </a>
@@ -55,6 +61,8 @@ const icon = { breaking: 'bolt', science: 'flask', code: 'code', data: 'bars', c
   .ed__desc { font-size: .88rem; line-height: 1.4; color: var(--ice-70); }
   .ed__go { margin-top: .25rem; display: inline-flex; align-items: center; gap: .4rem; font-size: .7rem; color: var(--accent-text); }
   .ed__arrow { transition: transform .3s var(--ease); }
+  .ed__post { display: grid; gap: .25rem; padding: .55rem .65rem; border-left: 2px solid var(--accent); background: rgb(245 240 250 / .04); font-size: .85rem; line-height: 1.35; color: var(--ice); text-align: left; }
+  .ed__new { font-size: .62rem; letter-spacing: .1em; text-transform: uppercase; color: var(--accent); }
   .ed__link:hover, .ed__link:focus-visible { border-color: var(--accent); transform: translateY(-3px); }
   .ed__link:hover .ed__ring { box-shadow: 0 0 22px -4px var(--accent); }
   .ed__link:hover .ed__arrow { transform: translate(3px, -3px); }
